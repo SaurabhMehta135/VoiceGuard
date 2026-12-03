@@ -3,6 +3,7 @@ from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from dataclasses import dataclass, field
+from datetime import datetime
 from threading import Lock
 from time import monotonic, sleep
 from typing import TypeVar
@@ -70,12 +71,12 @@ def play(
         disposition, result = auditor.ingest(event, trust=trust)
         if on_event is not None:
             on_event(event, disposition, result)
-    return auditor.finalize(envelope.call_id, trust=trust)
+    return auditor.finalize(envelope.call_id, trust=trust, ended_at=envelope.ended_at)
 
 
 class Auditor:
     @classmethod
-    def configured(cls, settings, policy, store, risk, route, *, public_context=None):
+    def configured(cls, settings, policy, store, risk, route, *, public_context=None, live=True):
         return cls(
             policy,
             store,
@@ -86,6 +87,7 @@ class Auditor:
             max_active=settings.max_active,
             timeout=settings.idle_seconds,
             reorder=settings.reorder_window,
+            live=live,
         )
 
     def __init__(
@@ -100,6 +102,7 @@ class Auditor:
         max_active: int = 128,
         timeout: float = 180,
         reorder: int = 16,
+        live: bool = True,
     ):
         self.policy, self.store, self.risk, self.context = policy, store, risk, context
         self.public_context = public_context
@@ -112,7 +115,10 @@ class Auditor:
         self.active: dict[str, Active] = {}
         self.registry = Lock()
         self.stripes = tuple(Lock() for _ in range(64))
-        self.store.seal_interrupted()
+        self.live = live
+        if live:
+            self.store.claim_live_writer()
+            self.store.seal_interrupted()
 
     def _make(self, info: CallInfo, trust: Trust, *, kind: str, profile: str) -> Session:
         return Session(
@@ -143,6 +149,8 @@ class Auditor:
             return self.store.save(session, kind="replay", profile=profile, input_hash=record)
 
     def start(self, info: CallInfo, *, trust: Trust = Trust.PUBLIC) -> AuditResult:
+        if not self.live:
+            raise Conflict("This auditor is configured for replay.")
         with self.registry:
             if info.call_id in self.active:
                 entry = self.active[info.call_id]
@@ -173,9 +181,14 @@ class Auditor:
             },
         )
 
-    def ingest(self, event: CallEvent, *, trust: Trust = Trust.PUBLIC) -> tuple[str, AuditResult]:
+    def _active_entry(self, call_id: str) -> Active | None:
+        if not self.live:
+            raise Conflict("This auditor is configured for replay.")
         with self.registry:
-            entry = self.active.get(event.call_id)
+            return self.active.get(call_id)
+
+    def ingest(self, event: CallEvent, *, trust: Trust = Trust.PUBLIC) -> tuple[str, AuditResult]:
+        entry = self._active_entry(event.call_id)
         if entry is None:
             previous = self.store.lookup(event.call_id, "live", "live")
             if previous is None:
@@ -192,23 +205,34 @@ class Auditor:
             candidate = self._copy(entry.session)
             disposition = candidate.ingest(event)
             new_ids = (event.event_id,) if disposition in {"buffered", "processed"} else ()
-            result = self.store.save(candidate, kind="live", profile="live", new_event_ids=new_ids)
+            removed_ids = tuple(
+                pending.event.event_id
+                for pending in entry.session.pending.values()
+                if pending.event.event_id not in candidate.by_id
+            )
+            result = self.store.save(
+                candidate, kind="live", profile="live", new_event_ids=new_ids, removed_event_ids=removed_ids
+            )
             entry.session = candidate
-            entry.touched = monotonic()
+            if new_ids:
+                entry.touched = monotonic()
             return disposition, result
 
-    def _finish(self, entry: Active, *, reason: str | None = None) -> AuditResult:
+    def _finish(
+        self, entry: Active, *, reason: str | None = None, ended_at: datetime | None = None
+    ) -> AuditResult:
         candidate = self._copy(entry.session)
-        candidate.finalize(reason=reason)
+        candidate.finalize(reason=reason, ended_at=ended_at)
         result = self.store.save(candidate, kind="live", profile="live", new_event_ids=())
         entry.session = candidate
         with self.registry:
             self.active.pop(result.call.call_id, None)
         return result
 
-    def finalize(self, call_id: str, *, trust: Trust = Trust.PUBLIC) -> AuditResult:
-        with self.registry:
-            entry = self.active.get(call_id)
+    def finalize(
+        self, call_id: str, *, trust: Trust = Trust.PUBLIC, ended_at: datetime | None = None
+    ) -> AuditResult:
+        entry = self._active_entry(call_id)
         if entry is None:
             previous = self.store.lookup(call_id, "live", "live")
             if previous is not None:
@@ -221,7 +245,7 @@ class Auditor:
                 raise Conflict("Producer cannot finalize this call.")
             if entry.session.finalized:
                 return entry.session.result()
-            return self._finish(entry)
+            return self._finish(entry, ended_at=ended_at)
 
     def expire(self, *, shutdown: bool = False) -> int:
         with self.registry:

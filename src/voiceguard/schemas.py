@@ -4,6 +4,7 @@ from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import (
+    AfterValidator,
     AwareDatetime,
     BaseModel,
     BeforeValidator,
@@ -25,7 +26,14 @@ def require_iso_timestamp(value):
     raise ValueError("timestamp requires ISO 8601 with an explicit timezone")
 
 
-Timestamp = Annotated[AwareDatetime, BeforeValidator(require_iso_timestamp)]
+def utc_timestamp(value: datetime) -> datetime:
+    try:
+        return value.astimezone(UTC)
+    except OverflowError as error:
+        raise ValueError("timestamp is outside the supported UTC range") from error
+
+
+Timestamp = Annotated[AwareDatetime, BeforeValidator(require_iso_timestamp), AfterValidator(utc_timestamp)]
 
 
 def now() -> datetime:

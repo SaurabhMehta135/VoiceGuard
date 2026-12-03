@@ -9,6 +9,7 @@ SECRET = re.compile(
     re.IGNORECASE,
 )
 OPAQUE = re.compile(r"\b(?:customer|account|cust|acct)[_-][a-zA-Z0-9_.:-]+", re.IGNORECASE)
+BEARER = re.compile(r"\bbearer\s+[a-z0-9._~+/-]{8,}=*", re.IGNORECASE)
 
 
 def normalize(text: str) -> str:
@@ -18,6 +19,7 @@ def normalize(text: str) -> str:
 
 def redact(text: str) -> str:
     clean = normalize(text)
+    clean = BEARER.sub("Bearer [REDACTED]", clean)
     clean = SECRET.sub(r"\1 [REDACTED]", clean)
     clean = EMAIL.sub("[EMAIL]", clean)
     clean = OPAQUE.sub("[IDENTIFIER]", clean)

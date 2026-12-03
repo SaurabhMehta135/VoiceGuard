@@ -1,0 +1,77 @@
+{
+  "environment": {
+    "host": "Windows 11 build 26300, AMD Ryzen 5 5600H, 12 logical CPUs, 15.4 GiB RAM",
+    "docker_engine": "29.10.1",
+    "compose": "5.8.1",
+    "uv": "0.13.7",
+    "local_python": "3.12.3",
+    "container_python": "3.12.12"
+  },
+  "source": "Clean archive of b1fd38c with hash-verified copies of the audit source, Dockerfile and frozen challenge. Base Docker image layers were already cached. The first five timings preceded the final concurrent-replay transaction check. The follow-up used the final source and a new Compose volume.",
+  "measurement": "Wall clock through sample exit, including all native commands listed for each run. GROQ_API_KEY and LLM_ENABLED absent.",
+  "runs": [
+    {
+      "name": "Clean local install, uv cache disabled",
+      "commands": [
+        "uv run --locked --no-dev voiceguard sample"
+      ],
+      "seconds": 72.7222933,
+      "exit_code": 0,
+      "environment_overrides": {
+        "UV_PROJECT_ENVIRONMENT": "runtime/final-fresh-venv",
+        "UV_LINK_MODE": "copy",
+        "UV_NO_CACHE": "1"
+      }
+    },
+    {
+      "name": "Local warm environment",
+      "commands": [
+        "uv run --locked --no-dev voiceguard sample"
+      ],
+      "seconds": 8.9782273,
+      "exit_code": 0,
+      "environment_overrides": {
+        "UV_LINK_MODE": "copy",
+        "UV_PROJECT_ENVIRONMENT": "runtime/final-fresh-venv"
+      }
+    },
+    {
+      "name": "Docker dependency layer with fresh uv cache-mount configuration",
+      "commands": [
+        "docker compose -p voiceguard-audit-final run --build --rm voiceguard"
+      ],
+      "seconds": 99.1481334,
+      "exit_code": 0,
+      "environment_overrides": {}
+    },
+    {
+      "name": "Docker cached layers",
+      "commands": [
+        "docker compose -p voiceguard-audit-final run --build --rm voiceguard"
+      ],
+      "seconds": 11.4544136,
+      "exit_code": 0,
+      "environment_overrides": {}
+    },
+    {
+      "name": "Docker forced rebuild after both cached and uncached runs",
+      "commands": [
+        "docker compose -p voiceguard-audit-final --progress plain build --no-cache",
+        "docker compose -p voiceguard-audit-final run --rm voiceguard"
+      ],
+      "seconds": 48.3301374,
+      "note": "The forced rebuild fetched dependency wheels again. BuildKit logs show 24.34 s preparing packages.",
+      "exit_code": 0,
+      "environment_overrides": {}
+    },
+    {
+      "name": "Final source in Docker with cached dependencies and fresh SQLite volume",
+      "commands": [
+        "docker compose -p voiceguard-audit-canonical run --build --rm voiceguard"
+      ],
+      "seconds": 40.4392347,
+      "exit_code": 0,
+      "environment_overrides": {}
+    }
+  ]
+}

@@ -10,21 +10,19 @@ The assignment leaves event schema, policies, audio format, latency targets and 
 
 ## One-command sample
 
-With Docker and Compose available, run this from the repository root.
-
-```sh
-docker compose run --build --rm voiceguard
-```
-
-The first build and sample took **84.4 seconds**, including initial image downloads. Dependency downloads slowed a separate forced rebuild to **212.7 seconds**, beyond Yubi's three-minute target on that run. The final multi-stage image completed the fully cached command in **8.5 seconds**. The sample initializes SQLite, audits a compliant call, shows an alert during a revoked-consent call, and writes timing, evaluation and HTML reports in the named volume under `/app/runtime/sample`. [Measured sample executions](reports/performance/sample-timings.json)
-
-For local development use Python 3.12 and uv 0.13.7.
+Install Python 3.12 and uv 0.13.7, then run this from the repository root. The first run needs access to the pinned Python packages. The sample runs offline without Groq credentials.
 
 ```sh
 uv run --locked --no-dev voiceguard sample
 ```
 
-The local command finished in **37.9 seconds** with a fresh environment and the uv cache disabled. Local artifacts go to `runtime/sample/`. Selected fields from the sample's JSON evidence follow.
+With Docker Engine and Compose available, the alternative command installs the pinned dependencies and runs the same sample.
+
+```sh
+docker compose run --build --rm voiceguard
+```
+
+The audit measured **72.72 s** for a fresh local install and sample and **8.98 s** for the warm run. With base images available, Docker took **99.15 s** with a new dependency layer and **11.45 s** fully cached. Installation time depends on package and image download speeds. A historical forced rebuild took 212.7 seconds. Sample artifacts go to `runtime/sample/` locally or `/app/runtime/sample` in the Compose volume. [Reproducibility measurements](docs/SCALABILITY.md)
 
 ```text
 live   sequence=7  lifecycle=open  policy=VG-CONSENT  decision=REVIEW_REQUIRED
@@ -70,13 +68,13 @@ uv run --locked voiceguard generate --calls 100 --seed 37 --output runtime/calls
 uv run --locked voiceguard generate --calls 3 --stream --output runtime/events.jsonl --labels runtime/stream-labels.jsonl
 uv run --locked voiceguard audit runtime/events.jsonl --stream --trusted-synthetic
 uv run --locked voiceguard evaluate
-uv run --locked voiceguard benchmark --calls 100000 --mode hybrid --output reports/performance/100000-hybrid
+uv run --locked voiceguard benchmark --calls 100000 --mode hybrid --output runtime/benchmark-100000
 uv run --locked voiceguard serve
 ```
 
 The [sample input](data/sample/calls.jsonl) illustrates normal and revoked-consent calls. An envelope occupies one JSONL line. Stream input uses start, event and finalize frames. [Event schema and examples](docs/EVENT_SCHEMA.md)
 
-Open [the dashboard](http://127.0.0.1:8000/) or [OpenAPI](http://127.0.0.1:8000/docs). Run a simulation and watch the alert and call timeline update. The dashboard polls SQLite-backed alerts with a cursor. Main routes include `/v1/calls/start`, `/v1/events`, `/v1/calls/{call_id}/finalize`, `/v1/audit`, `/v1/audit/batch`, `/v1/calls`, `/v1/alerts`, `/v1/policies` and `/v1/metrics`.
+Open the dashboard at `http://127.0.0.1:8000/` or OpenAPI at `/docs`. The dashboard demo controls run simulations and poll SQLite-backed alerts by cursor. To run a standalone CLI live simulation while the dashboard is serving, configure a separate `DATABASE_PATH` for the CLI. Public API input can raise findings but cannot establish complete structured evidence for PASS. Main routes include `/v1/calls/start`, `/v1/events`, `/v1/calls/{call_id}/finalize`, `/v1/audit`, `/v1/audit/batch`, `/v1/calls`, `/v1/alerts`, `/v1/policies` and `/v1/metrics`.
 
 ### Optional hosted runs
 
@@ -87,7 +85,7 @@ For an authorized synthetic-only run, set `LLM_ENABLED=true`, `GROQ_API_KEY` and
 - `src/voiceguard/` contains the shared core, simulator, bundled policy and datasets, API, and dashboard.
 - `tests/` covers invariants, state transitions, adversarial events, concurrency, the API and mocked provider responses.
 - `reports/` contains the [evaluation](reports/evaluation/evaluation.json) and [measured benchmarks](docs/SCALABILITY.md).
-- `docs/` contains the [architecture](docs/ARCHITECTURE.md), [policy model](docs/POLICY_MODEL.md), [evaluation methodology](docs/EVALUATION.md), [threat model](docs/THREAT_MODEL.md), [beginner guide](docs/BEGINNER_GUIDE.md) and [defense guide](docs/DEFENSE_GUIDE.md).
+- `docs/` contains the [independent audit and invariant matrix](docs/INDEPENDENT_AUDIT.md), [architecture](docs/ARCHITECTURE.md), [policy model](docs/POLICY_MODEL.md), [evaluation methodology](docs/EVALUATION.md), [threat model](docs/THREAT_MODEL.md), [beginner guide](docs/BEGINNER_GUIDE.md) and [defense guide](docs/DEFENSE_GUIDE.md).
 
-The held-out model reached **82.4% recall** and **21.7% false positives**. The 100,000-call benchmark measures a repeated synthetic mix. Its cacheless variant measures the effect of unique contexts. SQLite live state is single-process. Hosted accuracy is unmeasured and the inline enforcement gateway is outside the implemented scope.
+The revised model achieved **54.2% strict recall** and **8.3% false positives** on the frozen 48-case challenge, with **6.3% sent to review**. The 100,000-call repeated-text replay took **97.88 seconds**. Varied transcripts and live SQLite commits reduced throughput materially. Hosted accuracy remains unmeasured and the optional inline gateway remains outside the implemented scope. [Semantic results](docs/EVALUATION.md) · [Benchmarks](docs/SCALABILITY.md)
 

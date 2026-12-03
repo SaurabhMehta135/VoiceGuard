@@ -73,12 +73,18 @@ class GroqProvider:
         }
         try:
             with self.client.stream(
-                "POST", URL, json=payload, timeout=timeout, headers={"Authorization": f"Bearer {key}"}
+                "POST",
+                URL,
+                json=payload,
+                timeout=timeout,
+                headers={"Authorization": f"Bearer {key}", "Accept-Encoding": "identity"},
             ) as response:
+                if monotonic() >= deadline:
+                    raise ProviderError("timeout", retry=True)
                 if response.status_code == 429:
                     header = response.headers.get("retry-after", "")
                     delay = (
-                        min(2.0, float(header))
+                        float(header)
                         if header.isascii() and header.isdecimal() and len(header) < 8
                         else 0.1
                     )
@@ -87,13 +93,15 @@ class GroqProvider:
                     raise ProviderError("provider_unavailable", retry=True, delay=0.1)
                 if response.status_code != 200:
                     raise ProviderError("provider_rejected")
+                if response.headers.get("content-encoding", "identity").lower() != "identity":
+                    raise ProviderError("unsupported_response_encoding")
                 reply = bytearray()
-                for chunk in response.iter_bytes(chunk_size=1024):
+                for chunk in response.iter_bytes():
                     if monotonic() >= deadline:
                         raise ProviderError("timeout", retry=True)
-                    reply.extend(chunk)
-                    if len(reply) > 65536:
+                    if len(reply) + len(chunk) > 65536:
                         raise ProviderError("response_too_large")
+                    reply.extend(chunk)
         except httpx.TimeoutException as exc:
             raise ProviderError("timeout", retry=True) from exc
         except httpx.HTTPError as exc:
@@ -101,8 +109,8 @@ class GroqProvider:
         try:
             choice = json.loads(reply)["choices"][0]
             output = choice["message"]["content"]
-            if choice.get("finish_reason") == "length" or not isinstance(output, str):
-                raise ValueError("truncated response")
+            if choice.get("finish_reason") != "stop" or not isinstance(output, str):
+                raise ValueError("completion did not finish normally")
             return output
         except (IndexError, KeyError, TypeError, ValueError) as exc:
             raise ProviderError("invalid_response") from exc
@@ -221,14 +229,18 @@ class Router:
             packet, refs = self._packet(policy, messages)
             maximum = min(self.config.retries + 1, self.config.max_per_call)
             for attempt in range(maximum):
-                self._reserve()
                 started = monotonic()
+                if started >= deadline:
+                    raise ProviderError("timeout")
+                self._reserve()
                 try:
                     try:
-                        response = self.provider.complete(packet, timeout=max(0.001, deadline - started))
+                        response = self.provider.complete(packet, timeout=deadline - started)
                     finally:
                         with self.lock:
                             self.latency_ms.append((monotonic() - started) * 1000)
+                    if monotonic() >= deadline:
+                        raise ProviderError("timeout")
                     output = LLMEvaluationResult.model_validate_json(response)
                     claims = self._validate(output, policy, refs)
                     review = output.requires_human_review or output.evaluation_status != "complete"

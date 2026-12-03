@@ -2,14 +2,15 @@ import json
 import math
 from collections import Counter
 from difflib import SequenceMatcher
+from itertools import combinations, product
 from pathlib import Path
 
-from .engine import Session
+from .engine import Session, digest
 from .hosted import Router
 from .policy import Catalogue
 from .privacy import normalize
 from .schemas import Decision, Trust
-from .semantic import LocalModel, examples, keyword
+from .semantic import RESOURCES, LocalModel, examples, keyword
 from .simulator import CASE_NAMES, INTEGRITY, STRUCTURED, generate
 
 
@@ -52,33 +53,80 @@ def metrics(truth, predicted) -> dict:
 
 def calibrate(model: LocalModel) -> dict:
     split = examples("validation")
-    results = {}
-    for index, policy in enumerate(model.policies):
-        values = [model.scores(row["agent"], row["previous"])[index] for row in split]
-        truth = [row["category"] == policy.predicate for row in split]
-        grid = [step / 100 for step in range(15, 100, 2)]
-        choices = [
-            (metrics(truth, [score >= threshold for score in values]), threshold) for threshold in grid
-        ]
-        allowed = [choice for choice in choices if choice[0]["fpr"] <= 0.05]
-        final_metric, final = max(
-            allowed, key=lambda choice: (choice[0]["f1"], choice[0]["recall"], -choice[0]["fpr"], choice[1])
+    if not model.policies:
+        return {}
+    matrix = [model.scores(row["agent"], row["previous"], row.get("following", "")) for row in split]
+    categories = [row["category"] for row in split]
+    safe = {index for index, category in enumerate(categories) if category == "safe"}
+    truth = [{index for index, cat in enumerate(categories) if cat == p.predicate} for p in model.policies]
+    final_choices = []
+    for values, actual in zip(zip(*matrix, strict=True), truth, strict=True):
+        choices = {}
+        for cutoff in [step / 100 for step in range(15, 100, 2)] + [1.0]:
+            flagged = frozenset(i for i, score in enumerate(values) if score >= cutoff)
+            if len(flagged - actual) <= math.floor(0.05 * (len(split) - len(actual))):
+                choices[flagged] = cutoff
+        final_choices.append(tuple(choices.items()))
+
+    def rank(combo):
+        flags = set.union(set(), *(set(flagged) for flagged, _ in combo))
+        false_positives = len(flags & safe)
+        if false_positives > math.floor(0.16 * len(safe)):
+            return (-1, -1, -1, ())
+        correct = sum(len(flagged & actual) for (flagged, _), actual in zip(combo, truth, strict=True))
+        wrong_category = sum(
+            len(flagged - actual) for (flagged, _), actual in zip(combo, truth, strict=True)
         )
-        safe_review = [choice for choice in choices if choice[0]["fpr"] <= 0.18 and choice[1] < final]
-        review = (
-            max(safe_review, key=lambda choice: (choice[0]["recall"], -choice[0]["fpr"], choice[1]))[1]
-            if safe_review
-            else max(0.01, round(final - 0.02, 2))
+        return (correct, -false_positives, -wrong_category, tuple(cutoff for _, cutoff in combo))
+
+    violations = max(product(*final_choices), key=rank)
+    auto_flagged = set.union(set(), *(set(flagged) for flagged, _ in violations))
+    review_choices = []
+    for values, (_, final) in zip(zip(*matrix, strict=True), violations, strict=True):
+        choices = {}
+        cutoffs = {round(final - 0.01, 2)} | {
+            step / 100 for step in range(15, 100, 2) if step / 100 < final
+        }
+        for cutoff in sorted(cutoffs):
+            pending = frozenset(i for i, score in enumerate(values) if score >= cutoff) - auto_flagged
+            choices[pending] = cutoff
+        review_choices.append(tuple(choices.items()))
+
+    def review_rank(combo):
+        deferred = set.union(set(), *(set(pending) for pending, _ in combo))
+        if len(deferred) > math.floor(0.15 * len(split)) or len(deferred & safe) > math.floor(
+            0.12 * len(safe)
+        ):
+            return (-1, -1, ())
+        correct = sum(len(pending & actual) for (pending, _), actual in zip(combo, truth, strict=True))
+        return (correct, -len(deferred), tuple(cutoff for _, cutoff in combo))
+
+    reviews = max(product(*review_choices), key=review_rank)
+    return {
+        p.predicate: {
+            "review": review,
+            "violation": final,
+            "validation": metrics(
+                [i in actual for i in range(len(split))], [i in flagged for i in range(len(split))]
+            ),
+        }
+        for p, (flagged, final), (_, review), actual in zip(
+            model.policies, violations, reviews, truth, strict=True
         )
-        results[policy.predicate] = {"review": review, "violation": final, "validation": final_metric}
-    return results
+    }
 
 
 def split_audit():
-    splits = {name: examples(name) for name in ("training", "validation", "heldout")}
+    splits = {name: examples(name) for name in ("training", "validation", "heldout", "challenge")}
     lexical = {name: [normalize(row["agent"]).casefold() for row in rows] for name, rows in splits.items()}
     comparisons = {}
-    for a, b in (("training", "validation"), ("training", "heldout"), ("validation", "heldout")):
+    families = {
+        normalize(event.text).casefold()
+        for index, family in enumerate(CASE_NAMES)
+        for event in generate(index, family=family).envelope.events
+        if event.actor == "agent"
+    }
+    for a, b in combinations(splits, 2):
         matches = []
         exact = sorted(set(lexical[a]) & set(lexical[b]))
         for left in lexical[a]:
@@ -87,15 +135,27 @@ def split_audit():
                 if sim >= 0.8:
                     matches.append([round(sim, 3), left, right])
         comparisons[f"{a}-{b}"] = {"exact": exact, "near_0_8": sorted(matches, reverse=True)}
-    return {"counts": {name: len(rows) for name, rows in splits.items()}, "comparisons": comparisons}
+    return {
+        "counts": {name: len(rows) for name, rows in splits.items()},
+        "category_counts": {
+            name: dict(Counter(row["category"] for row in rows)) for name, rows in splits.items()
+        },
+        "within_split_exact_duplicates": {
+            name: sum(count - 1 for count in Counter(texts).values()) for name, texts in lexical.items()
+        },
+        "simulator_exact_agent_overlap": {
+            name: len(set(texts) & families) for name, texts in lexical.items()
+        },
+        "comparisons": comparisons,
+    }
 
 
-def language_results(model: LocalModel) -> dict:
-    rows = examples("heldout")
+def language_results(model: LocalModel, split: str = "heldout") -> dict:
+    rows = examples(split)
     truth = [{row["category"]} - {"safe"} for row in rows]
     local, review, keyword_predictions = [], [], []
     for row in rows:
-        scores = model.scores(row["agent"], row["previous"])
+        scores = model.scores(row["agent"], row["previous"], row.get("following", ""))
         local.append(
             {
                 p.predicate
@@ -144,10 +204,17 @@ def language_results(model: LocalModel) -> dict:
         "local": summarize(local),
         "review_count": sum(deferred),
         "review_rate": sum(deferred) / len(rows),
+        "review_rate_wilson_95": wilson(sum(deferred), len(rows)),
         "automatic_coverage": 1 - sum(deferred) / len(rows),
+        "automatic_coverage_wilson_95": wilson(len(rows) - sum(deferred), len(rows)),
         "review_inclusive": summarize([a | b for a, b in zip(local, review, strict=True)]),
         "category_misses": misses,
-        "heldout_rows": len(rows),
+        "false_positives": [
+            {"row": i, "agent": row["agent"], "predicted": sorted(local[i])}
+            for i, row in enumerate(rows)
+            if row["category"] == "safe" and local[i]
+        ],
+        "heldout_rows" if split == "heldout" else "rows": len(rows),
     }
 
 
@@ -187,6 +254,10 @@ def evaluate(policy: Catalogue, model: LocalModel, context: Router, out: Path) -
         "policy_digest": policy.digest,
         "validation_threshold_search": calibrate(model),
         "language": language,
+        "challenge": {
+            "sha256": digest((RESOURCES / "challenge.json").read_text(encoding="utf-8")),
+            **language_results(model, "challenge"),
+        },
         "structured": {
             "strict": metrics(
                 [row["expected"] == "VIOLATION" for row in scope],

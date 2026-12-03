@@ -85,9 +85,13 @@ class BoundedBodies:
 
 def create_app(settings: Settings, policy, risk, route: Router) -> FastAPI:
     store = Store(settings.database_path)
-    auditor = Auditor.configured(
-        settings, policy, store, risk, route, public_context=Router(HostedSettings())
-    )
+    try:
+        auditor = Auditor.configured(
+            settings, policy, store, risk, route, public_context=Router(HostedSettings())
+        )
+    except Exception:
+        store.close()
+        raise
     demos = ThreadPoolExecutor(max_workers=4, thread_name_prefix="demo")
     demo_slots = BoundedSemaphore(4)
 

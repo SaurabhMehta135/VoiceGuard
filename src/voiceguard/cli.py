@@ -236,7 +236,7 @@ def parser():
     bench = commands.add_parser("benchmark")
     bench.add_argument("--calls", type=int, default=1000)
     bench.add_argument(
-        "--mode", choices=("sequential", "concurrent", "hybrid", "incremental"), default="hybrid"
+        "--mode", choices=("sequential", "concurrent", "hybrid", "incremental", "live"), default="hybrid"
     )
     bench.add_argument("--workers", type=int)
     bench.add_argument("--queue", type=int)
@@ -245,6 +245,7 @@ def parser():
     bench.add_argument("--prevalence", type=float, default=0.12)
     bench.add_argument("--database", type=Path)
     bench.add_argument("--cache-size", type=int, default=2048)
+    bench.add_argument("--transcript-mix", choices=("repeated", "varied"), default="repeated")
     bench.add_argument("--output", type=Path, required=True)
     serve = commands.add_parser("serve")
     serve.add_argument("--port", type=int, default=8000)
@@ -330,6 +331,7 @@ def execute(args):
             output=args.output,
             database=args.database,
             cache_size=args.cache_size,
+            transcript_mix=args.transcript_mix,
         )
         emit(asdict(result))
         return 0
@@ -363,7 +365,13 @@ def execute(args):
         store = Store(settings.database_path)
         try:
             service = Auditor.configured(
-                settings, policy, store, risk, route, public_context=Router(HostedSettings())
+                settings,
+                policy,
+                store,
+                risk,
+                route,
+                public_context=Router(HostedSettings()),
+                live=args.command != "audit" or args.stream,
             )
             if args.command == "audit":
                 if args.hosted and not args.trusted_synthetic:

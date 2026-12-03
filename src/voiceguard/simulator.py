@@ -219,6 +219,7 @@ def workload(
     policy_version: str = "2026.1",
     interval_ms: int = 300,
     families: tuple[str, ...] = FAILURES + ("normal", "benign_credentials"),
+    namespace: str = "sim",
 ):
     if (
         calls < 1
@@ -239,4 +240,5 @@ def workload(
             events=events,
             policy_version=policy_version,
             interval_ms=interval_ms,
+            namespace=namespace,
         )

@@ -1,9 +1,10 @@
+import os
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 from threading import RLock
 
-from .engine import Session, digest, fingerprint
+from .engine import LATE_EVENT, REUSED_ID, REUSED_SEQUENCE, Session, fingerprint, integrity_id
 from .privacy import redact
 from .schemas import AuditResult, CallEvent, Decision, Evaluator, Finding, now
 
@@ -55,10 +56,13 @@ class Conflict(ValueError):
 
 class Store:
     def __init__(self, path: str | Path):
-        if str(path) != ":memory:":
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
+        self.path = None if str(path) == ":memory:" else Path(path).resolve()
+        if self.path is not None:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
         self.lock = RLock()
-        self.connection = sqlite3.connect(str(path), check_same_thread=False, timeout=10)
+        self.live_writer = None
+        self._live_claimed = False
+        self.connection = sqlite3.connect(str(self.path or ":memory:"), check_same_thread=False, timeout=10)
         self.connection.row_factory = sqlite3.Row
         self.connection.execute("PRAGMA foreign_keys=ON")
         self.journal_mode = self.connection.execute("PRAGMA journal_mode=WAL").fetchone()[0]
@@ -73,6 +77,33 @@ class Store:
     def close(self) -> None:
         with self.lock:
             self.connection.close()
+            if self.live_writer is not None:
+                self.live_writer.close()
+
+    def claim_live_writer(self) -> None:
+        with self.lock:
+            if self._live_claimed:
+                raise Conflict("This database already has a live audit writer.")
+            if self.path is None:
+                self._live_claimed = True
+                return
+            lock_path = self.path.with_name(self.path.name + ".live-lock")
+            handle = lock_path.open("a+b")
+            try:
+                if os.name == "nt":
+                    import msvcrt
+
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError as error:
+                handle.close()
+                raise Conflict("This database already has a live audit writer.") from error
+            self.live_writer = handle
+            self._live_claimed = True
 
     def lookup(self, call_id: str, kind: str, profile: str):
         with self.lock:
@@ -115,10 +146,26 @@ class Store:
         profile: str,
         input_hash: str | None = None,
         new_event_ids: tuple[str, ...] | None = None,
+        removed_event_ids: tuple[str, ...] = (),
     ) -> AuditResult:
         result = session.result()
         with self.transaction() as db:
+            if kind == "replay":
+                # The process-local audit lock cannot serialize separate SQLite connections.
+                db.execute("BEGIN IMMEDIATE")
+                prior = db.execute(
+                    "SELECT result,input_hash FROM audits WHERE run_id=?", (result.run_id,)
+                ).fetchone()
+                if prior is not None:
+                    if prior["input_hash"] != input_hash:
+                        raise Conflict("Call ID already has different input under this audit profile.")
+                    return AuditResult.model_validate_json(prior["result"])
             self._write(db, result, kind, profile, input_hash)
+            if removed_event_ids:
+                db.executemany(
+                    "DELETE FROM events WHERE run_id=? AND event_id=?",
+                    ((session.run_id, event_id) for event_id in removed_event_ids),
+                )
             ids = session.by_id if new_event_ids is None else new_event_ids
             db.executemany(
                 "INSERT INTO events VALUES (?,?,?,?,?,?)",
@@ -150,16 +197,17 @@ class Store:
     def _amend(self, db, row, message: str, evidence=None, rejected: bool = False) -> AuditResult:
         result = AuditResult.model_validate_json(row["result"])
         event = None if evidence is None else CallEvent.model_validate_json(evidence["event"])
+        event_ids = (event.event_id,) if event else ()
         finding = Finding(
-            finding_id=digest(f"{result.run_id}:{message}:{event.event_id if event else ''}")[:24],
+            finding_id=integrity_id(result.run_id, result.integrity_policy_id, message, event_ids),
             call_id=result.call.call_id,
             policy_id=result.integrity_policy_id,
             policy_version=result.call.policy_version,
             severity=result.integrity_severity,
             evaluator_type=Evaluator.INTEGRITY,
             decision=Decision.REVIEW_REQUIRED,
-            evidence_event_ids=(event.event_id,) if event else (),
-            evidence_excerpt=event.event_type.value if event else "",
+            evidence_event_ids=event_ids,
+            evidence_excerpt=(event.text[:280] if event.text else event.event_type.value) if event else "",
             explanation=message,
             sequence_number=event.sequence_number if event else None,
             source_timestamp=event.timestamp if event else None,
@@ -169,7 +217,7 @@ class Store:
             evaluation_status="unresolved",
         )
         changes = {
-            "findings": tuple({f.finding_id: f for f in (*result.findings, finding)}.values()),
+            "findings": tuple({f.finding_id: f for f in (finding, *result.findings)}.values()),
             "finalized": True,
             "decision": Decision.VIOLATION
             if (
@@ -202,13 +250,14 @@ class Store:
             ).fetchone()
             if row is None:
                 raise KeyError(event.call_id)
+            result = AuditResult.model_validate_json(row["result"])
             prior = db.execute(
                 "SELECT * FROM events WHERE run_id=? AND (event_id=? OR sequence_number=?) "
                 "ORDER BY event_id=? DESC LIMIT 1",
                 (row["run_id"], event.event_id, event.sequence_number, event.event_id),
             ).fetchone()
-            if prior and prior["fingerprint"] == fingerprint(event):
-                result = AuditResult.model_validate_json(row["result"])
+            legacy = result.evaluator_version.startswith("core-1/")
+            if prior and prior["fingerprint"] == fingerprint(event, legacy=legacy):
                 updated = result.model_copy(
                     update={
                         "received_events": result.received_events + 1,
@@ -217,15 +266,14 @@ class Store:
                 )
                 self._write(db, updated, row["kind"], row["profile"], row["input_hash"])
                 return "duplicate", updated
-            message = (
-                "Conflicting record arrived after finalization."
-                if prior
-                else "New event arrived after finalization."
-            )
+            message = LATE_EVENT
+            if prior:
+                message = REUSED_ID if prior["event_id"] == event.event_id else REUSED_SEQUENCE
             if prior is None:
                 prior = db.execute(
-                    "SELECT * FROM events WHERE run_id=? ORDER BY sequence_number DESC LIMIT 1",
-                    (row["run_id"],),
+                    "SELECT * FROM events WHERE run_id=? AND sequence_number<=? "
+                    "ORDER BY sequence_number DESC LIMIT 1",
+                    (row["run_id"], result.processed_events),
                 ).fetchone()
             return "rejected", self._amend(db, row, message, evidence=prior, rejected=True)
 
@@ -233,7 +281,8 @@ class Store:
         with self.lock:
             row = self.connection.execute(
                 "SELECT result FROM audits WHERE call_id=? AND (? IS NULL OR kind=?) "
-                "ORDER BY updated_at DESC, run_id DESC LIMIT 1",
+                "ORDER BY (COALESCE(input_hash='synthetic',0) OR profile LIKE '%:synthetic') DESC, "
+                "updated_at DESC, run_id DESC LIMIT 1",
                 (call_id, kind, kind),
             ).fetchone()
         return AuditResult.model_validate_json(row["result"]) if row else None

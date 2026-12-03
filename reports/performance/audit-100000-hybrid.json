@@ -1,0 +1,106 @@
+{
+  "calls": 100000,
+  "events": 2000000,
+  "elapsed_seconds": 97.8834372,
+  "calls_per_second": 1021.6232986963396,
+  "events_per_second": 20432.46597392679,
+  "peak_rss_mib": 126.671875,
+  "queue_peak": 1,
+  "errors": 0,
+  "received": 2000000,
+  "processed": 2000000,
+  "rejected": 0,
+  "duplicates": 0,
+  "pending": 0,
+  "decisions": {
+    "PASS": 87983,
+    "VIOLATION": 12017
+  },
+  "latency_ms": {
+    "end_to_end": {
+      "p50": 0.7078,
+      "p95": 0.9550099999999998,
+      "p99": 1.1903009999999998
+    },
+    "queue": {
+      "p50": 0.0053,
+      "p95": 0.0077,
+      "p99": 0.0129
+    },
+    "post_call": {
+      "p50": 0.3532,
+      "p95": 0.4810099999999998,
+      "p99": 0.6387010000000001
+    },
+    "alert_detection": {
+      "p50": 0.0121,
+      "p95": 0.0343,
+      "p99": 0.044102000000000044
+    },
+    "core": {
+      "p50": 0.7023,
+      "p95": 0.9476099999999998,
+      "p99": 1.1802390000000007
+    }
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "logical_cores": 12,
+    "ram_mib": 15773.375,
+    "python": "3.12.3",
+    "dependencies": {
+      "numpy": "2.2.6",
+      "scikit-learn": "1.6.1",
+      "psutil": "7.0.0",
+      "pydantic": "2.11.7"
+    },
+    "mode": "hybrid",
+    "workers": 1,
+    "queue_capacity": 1,
+    "transaction_unit": null,
+    "repetition_id": "bench-hybrid-37-100000-20-73e30a35b04f",
+    "events_per_call": 20,
+    "seed": 37,
+    "violation_prevalence": 0.12,
+    "generation_included": true,
+    "transcript_mix": "repeated",
+    "decision_mismatches_to_simulator_labels": 0,
+    "latency_reservoirs": {
+      "end_to_end": {
+        "total": 100000,
+        "retained": 10000
+      },
+      "queue": {
+        "total": 100000,
+        "retained": 10000
+      },
+      "post_call": {
+        "total": 100000,
+        "retained": 10000
+      },
+      "alert_detection": {
+        "total": 15330,
+        "retained": 10000
+      },
+      "core": {
+        "total": 100000,
+        "retained": 10000
+      }
+    },
+    "model_init_included": false,
+    "model_init_ms": 40.2454,
+    "model": "tfidf-lr-2-8f500ecf3f32",
+    "model_cache": {
+      "hits": 799816,
+      "misses": 145,
+      "maxsize": 2048,
+      "currsize": 145
+    },
+    "hosted_requests": 0,
+    "hosted_enabled": false,
+    "escalation_rate": 0.00875,
+    "persistence": "disabled",
+    "policy_digest": "90454207130acb95c01d7ba2715a59c763dc8770880979a90aecd4238ae22481"
+  }
+}

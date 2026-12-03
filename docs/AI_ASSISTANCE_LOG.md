@@ -1,6 +1,6 @@
 # AI assistance log
 
-OpenAI Codex (GPT-6 agent, exact serving model unreported) read the brief and PDF, designed the event contract, and is implementing and verifying the repository. The candidate should independently review the policies, run the tests and rehearse the defense. Hosted evaluation remains disabled during development.
+OpenAI Codex (GPT-6 agent, exact serving model unreported) read the brief and PDF, designed and implemented the first version, then performed the independent repository audit and hardening. Hosted evaluation remained disabled and no real provider requests were sent.
 
 ## Catalogue validation error
 
@@ -25,4 +25,18 @@ The initial hosted settings reused a call identifier type, which rejects the sla
 ## Candidate review
 
 The simulation trust boundary, hybrid policy, deployment trade-offs and experimental methodology were developed with Codex assistance. The candidate should independently replay the tests, inspect the reported errors and fixes, confirm the submission identifiers and practice explaining the architecture and experiments.
+
+## Independent audit of the initial implementation
+
+| Incorrect behavior | Root cause and discovery | Correction and regression |
+| --- | --- | --- |
+| Unauthorized payment could receive PASS under an otherwise accepted custom catalogue. | A config mutation in an independent reducer probe restricted consent and identity policies to `CALL_ENDED`. The rule helper silently skipped checks whose event was omitted. | Reject incomplete applicability and preserve the reducer's mandatory checks. `test_catalogue_rejects_rules_that_disable_required_applicability`. |
+| Public lifecycle-only submissions could receive PASS and obscure an existing trusted violation. | An in-process replay probe showed that finalization treated public boundaries as complete and call detail selected latest regardless of trust. | Gate PASS on provenance and prefer the trusted detail. `test_public_input_stays_unattested_and_cannot_shadow_trusted_result`. |
+| Tail events could become processed or remain pending depending on arrival relative to the end. | Adversarial order permutations found that the contiguous drain continued through an end marker and copied pending records into SQLite. | Terminate processing at end, prune buffered tail events, and commit reconciled counters and evidence atomically. `test_late_tail_equivalence_and_durable_reconciliation` and `test_pending_tail_and_finalization_rollback_together`. |
+| Replay could miss a post-call review requested by a live run, and incremental playback ignored explicit end metadata. | Source review found replay bypassed provisional scoring while routing consumed provisional history. Playback omitted the envelope end argument. | Share scoring passes and end metadata checks. `test_live_and_replay_use_same_evidence_for_context_routing` and `test_incremental_playback_preserves_end_metadata_claim`. |
+| Opening another live writer marked a current call interrupted. | Recovery ran in every service constructor with no SQLite live ownership. Two connections to the same database exposed the race. | Use one OS-backed live owner, with replay-only connections still supported. `test_second_live_writer_does_not_seal_an_active_call`. |
+| Concurrent replay could violate idempotency across connections. | In-process striped locks protected the first lookup, but the prior canonical result could change before the write. A barrier synchronized two independent SQLite connections in regression tests. | Recheck the existing profile within the write transaction and return the saved verdict or an explicit conflict. `test_concurrent_replay_on_two_connections_preserves_canonical_result`. |
+| Hosted claims could confirm a violation despite their claimed uncertainty. A large Retry-After was shortened. | Mock contract review found the result's uncertainty flag was used only to add integrity review and the provider clamped rate-limit delays to two seconds. | Keep uncertain hosted findings as reviews, honor the advertised delay within the total budget, and reject abnormal completions. `test_uncertain_hosted_claim_cannot_confirm_language_violation`, `test_rate_limit_wait_that_exceeds_deadline_ends_attempt` and `test_abnormal_completion_cannot_supply_a_verdict`. |
+| Far-future timestamps could lose microsecond identity, and equivalent offsets produced different replay hashes. | Fingerprints used binary floating seconds, while input replay hashed offset-bearing JSON. A precision and offset regression exposed the mismatch. | Normalize timestamps to UTC and hash exact representations with legacy retry compatibility. `test_equivalent_timestamp_offsets_and_microsecond_precision` and `test_legacy_finalized_fingerprints_remain_idempotent`. |
+| Initial clean-snapshot timing attempt measured the original code. | Git applied from a nested archive directory and skipped paths outside the detected worktree prefix. The engine version and sample counts exposed the mistake. | Discarded the affected timing measurements. Copied the modified files explicitly, verified source hashes and required output from the audited model before recording timing evidence. |
 

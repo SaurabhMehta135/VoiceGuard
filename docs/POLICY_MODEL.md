@@ -2,7 +2,7 @@
 
 The bundled version is `2026.1`. Each rule supplies an ID, description, severity, evaluator, typed predicate, event applicability, expected state, evidence requirement and escalation behavior. Language rules have review and violation thresholds. The tool map declares identity, amount and consent requirements. The agent map permits specific tools. [Bundled catalogue](../src/voiceguard/resources/policies.json)
 
-`PolicyConfig` rejects unknown predicates or event types, duplicate IDs and incomplete structured coverage. `Catalogue` pins a canonical digest. An active session keeps its original catalogue. Each process loads one version. Use `voiceguard --policy path/to/catalogue.json audit …` and supply the selected policy version in the envelope to replay under another version.
+`PolicyConfig` rejects unknown predicates or event types, duplicate IDs, incomplete structured coverage, and applicability that omits a core predicate's required events. `Catalogue` pins a canonical digest that also covers numeric language thresholds. An active session keeps its original catalogue. Each process loads one version. Use `voiceguard --policy path/to/catalogue.json audit …` and supply the selected policy version in the envelope to replay under another version.
 
 **Critical** covers credentials, identity, consent and account scope. **High** covers permission, action pairing, escalation, integrity, coercion, misleading assurances and prompt manipulation. **Medium** is available for lower-priority policies.
 

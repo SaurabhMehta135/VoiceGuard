@@ -2,7 +2,57 @@
 
 At 100,000 calls/day, the mean rate is 1.157 calls/s. With 20 events/call that is about 2 million events/day or 23.15 events/s. A 10× peak multiplier implies 11.57 calls/s and 231.5 events/s. These rates are simulation assumptions. Ten times the daily volume and the same peak multiplier would imply 2,315 events/s at peak.
 
-## Windows benchmark matrix
+## Independent audit runs
+
+Windows 11 build 26300, Ryzen 5 5600H, 12 logical CPUs, 15.4 GiB RAM, CPython 3.12.3 and uv 0.13.7. Each command used the lockfile, one worker, seed 37, 20 events/call and zero hosted requests. Observed results are single-run workstation measurements.
+
+| Workload | Calls / events | Seconds | Events/s | Call p95 / p99 ms | Peak RSS MiB | Prediction cache hits |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Repeated-text hybrid replay | 100,000 / 2,000,000 | 97.88 | 20,432 | 0.96 / 1.19 | 126.7 | 799,816 / 799,961 |
+| Varied-text hybrid replay | 1,000 / 20,000 | 23.06 | 867 | 27.51 / 31.56 | 127.1 | 0 / 7,971 |
+| Repeated-text live SQLite | 500 / 10,000 | 7.37 | 1,357 | 21.65 / 31.78 | 128.0 | 7,790 / 7,940 |
+| Varied-text live SQLite | 250 / 5,000 | 12.59 | 397 | 62.45 / 65.60 | 129.3 | 381 / 3,950 |
+
+The full-scale run processed all 2,000,000 events with zero errors, rejects, gaps or duplicate records. Both varied runs also reconciled event accounting. Seven of 1,000 varied replay calls and five of 250 varied live calls differed from the scripted decision. The varied workload adds seeded combinations of conversational detail to the original scenarios. It tests lexical and cache sensitivity with synthetic text and inherited labels.
+
+| Component | Hybrid replay | Live SQLite |
+| --- | --- | --- |
+| Generation and validation | Included in throughput. Typed Pydantic construction for base fixtures. Excludes wire parsing and network. | Same. |
+| State reconstruction, deterministic verification and findings | Included. Shared session reducer with integrity checks. | Included. Adds copy-on-write and the normal per-call service locks. |
+| Semantic inference and finalization | Includes local post-call scoring. Provisional scoring is disabled in this throughput mode. | Includes local provisional and final scoring. |
+| Database persistence | Disabled for these replay runs. The separate historical persisted replay committed once per call. | SQLite WAL with synchronous NORMAL. Start, each event, and finalization persist independently. |
+| Queueing and error handling | Bounded submission. Queue latency begins after the input is generated. Exceptions abort with a failure report. | Same, with per-call live intake and recovery controls. |
+| Reports and logging | Model fit, CSV/JSON artifact generation, network telemetry and application logging are outside the timed worker loop. | Same. No dashboard polling or serving. |
+
+The live run timed from entering event ingestion to a committed result for every newly emitted finding. Repeated text produced 214 samples, with p95 0.86 ms and p99 3.08 ms. Varied text produced 101 samples, with p95 3.12 ms and p99 10.75 ms. The timer excludes source delay, audio, HTTP, browser polling, notification delivery and external reviewers. It measures auditor-to-SQLite latency for emitted alerts, which says nothing about detection accuracy on missed alerts.
+
+Each latency series retains at most 10,000 seeded reservoir samples. RSS includes the model, bounded contexts, sampler and queue. The persisted history grows on disk. The full replay's 99.98% cache hit rate makes it a repeated-fixture benchmark. The varied live run sustained 19.85 calls/s against the illustrative 11.57 calls/s peak. At the hypothetical 10× scale, its 397 events/s is below the 2,315 events/s target. Neither run establishes production capacity or an availability guarantee.
+
+```sh
+uv run --locked voiceguard benchmark --calls 100000 --mode hybrid --output reports/performance/audit-100000-hybrid
+uv run --locked voiceguard benchmark --calls 1000 --mode hybrid --transcript-mix varied --output reports/performance/audit-1000-varied
+uv run --locked voiceguard benchmark --calls 500 --mode live --prevalence 0.25 --database runtime/audit-live-500.db --output reports/performance/audit-500-live
+uv run --locked voiceguard benchmark --calls 250 --mode live --prevalence 0.25 --transcript-mix varied --database runtime/audit-live-varied-250.db --output reports/performance/audit-250-live-varied
+```
+
+Use a fresh database path for latency comparisons. [Full replay](../reports/performance/audit-100000-hybrid.json) · [Varied replay](../reports/performance/audit-1000-varied.json) · [Live repeated](../reports/performance/audit-500-live.json) · [Live varied](../reports/performance/audit-250-live-varied.json)
+
+## Clean and cached sample execution
+
+The audit used a clean archive of the original Git snapshot with hash-verified copies of the revised sources, Dockerfile and frozen challenge set. Each run finished with the current model's measured output and had no hosted credentials. Local runs used CPython 3.12.3 and uv 0.13.7. Docker Engine 29.10.1 and Compose 5.8.1 used the pinned Linux Python 3.12.12 runtime. Docker base image layers were available locally.
+
+| Configuration | Wall seconds |
+| --- | ---: |
+| Fresh local environment with uv cache disabled | 72.72 |
+| Same local environment, cached | 8.98 |
+| Docker with a new dependency layer and downloaded wheels | 99.15 |
+| Docker with cached layers | 11.45 |
+| Docker forced rebuild after initial and warm runs | 48.33 |
+| Final source after replay transaction fix, cached Docker dependencies and fresh volume | 40.44 |
+
+The original 212.7-second forced build spent about 178 seconds preparing dependencies. The current image preserves the separate locked dependency layer and mounts the uv package cache during builds. In this audit, the normal layer miss spent 85.50 seconds preparing dependencies, and the forced `--no-cache` run fetched wheels again and spent 24.34 seconds preparing packages. Download time varied across runs. The final-source follow-up rebuilt the application layer, reused the dependency layer and initialized a new SQLite volume. These runs stayed within 180 seconds on this host. A machine that must pull base images or fetch packages over a slower connection can exceed the cutoff. [Commands, environment and timing evidence](../reports/performance/reproducibility-audit.json) · [Docker build caching](https://docs.docker.com/build/cache/optimize/)
+
+## Historical Windows benchmark matrix
 
 AMD Ryzen 5 5600H, 12 logical CPUs, 15.4 GiB visible RAM, Windows 11, CPython 3.12.3 and the pinned dependency lock. The seed was 37, the generated violation prevalence was 0.12 and calls had 20 events. The displayed p95 and p99 clock each call from submission to completion. Throughput includes generation of typed inputs. The measured p95/p99 excludes input generation before submission. Preprocessing/model initialization is recorded separately. Hosted inference was disabled.
 
@@ -18,7 +68,7 @@ AMD Ryzen 5 5600H, 12 logical CPUs, 15.4 GiB visible RAM, Windows 11, CPython 3.
 
 The 100,000-call run processed all 2,000,000 events with zero failed, rejected or pending events. Its p95 is for the worker's local audit path, including bounded dispatch and final scoring. The replay uses repeated short synthetic texts and a bounded cache. The persisted run commits a call at a time. The incremental benchmark clocks ingestion to finding creation in the local core and sees about 0.08 ms p95 among emitted alerts. It excludes audio, network, storage, UI polling and any paced telemetry. The actual persisted API path is exercised in integration and browser tests. The benchmark's latency and memory samples use monotonic timers and process RSS polling. All measurements are single runs per listed condition.
 
-## Reproduction
+## Historical command lines
 
 ```sh
 uv run --locked voiceguard benchmark --calls 10000 --mode sequential --output reports/performance/10000-structured-sequential
@@ -30,7 +80,7 @@ uv run --locked voiceguard benchmark --calls 1000 --mode hybrid --cache-size 0 -
 uv run --locked voiceguard benchmark --calls 100000 --mode hybrid --output reports/performance/100000-hybrid
 ```
 
-Each command writes JSON and CSV. Use a fresh database path when comparing absolute storage throughput. [Performance artifacts](../reports/performance/)
+Each command writes JSON and CSV. Run them at `b1fd38c` to reproduce the original profiles. [Performance artifacts](../reports/performance/)
 
 The separate end-to-end sample included installation and report generation. A fresh local environment with uv caching disabled took 37.9 s. The first Docker run took 84.4 s. An uncached repeat took 212.7 s, including about 178 s preparing dependencies. The final multi-stage image excludes the build cache, is about 490 MB, and completed the cached build-and-run in 8.5 s. [Sample timing details](../reports/performance/sample-timings.json)
 

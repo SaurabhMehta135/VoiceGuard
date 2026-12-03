@@ -2,7 +2,7 @@ import hashlib
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from time import perf_counter_ns
 from typing import Protocol
 
@@ -28,17 +28,26 @@ from .schemas import (
     now,
 )
 
-CORE_VERSION = "core-1"
+CORE_VERSION = "core-2"
+LATE_EVENT = "New event arrived after call termination."
+REUSED_ID = "Event identifier was reused with different content."
+REUSED_SEQUENCE = "Sequence number was reused by a different event."
 
 
 def digest(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()
 
 
-def fingerprint(event: CallEvent) -> str:
+def fingerprint(event: CallEvent, *, legacy: bool = False) -> str:
     data = event.model_dump(mode="json", exclude_none=True)
-    data["timestamp"] = event.timestamp.timestamp()
+    data["timestamp"] = (
+        event.timestamp.timestamp() if legacy else event.timestamp.astimezone(UTC).isoformat()
+    )
     return digest(json.dumps(data, sort_keys=True, separators=(",", ":")))
+
+
+def integrity_id(run_id: str, policy_id: str, message: str, evidence: tuple[str, ...]) -> str:
+    return digest(f"{run_id}|{policy_id}|{Evaluator.INTEGRITY}|{evidence}|{message}")[:24]
 
 
 class RiskEvaluator(Protocol):
@@ -158,8 +167,6 @@ class Session:
 
     def _rule(self, predicate: str, event: CallEvent, explanation: str, *, confirmed: bool) -> None:
         policy = self.policy.rules[predicate]
-        if event.event_type.value not in policy.applicable_events:
-            return
         finding = self._finding(
             predicate,
             explanation,
@@ -344,15 +351,15 @@ class Session:
                 self.duplicates += 1
                 return "duplicate"
             self.rejected += 1
-            self.integrity("Event identifier was reused with different content.", prior[1].event)
+            self.integrity(REUSED_ID, prior[1].event)
             return "rejected"
         if preceding := self.by_seq.get(sequence):
             self.rejected += 1
-            self.integrity("Sequence number was reused by a different event.", preceding.event)
+            self.integrity(REUSED_SEQUENCE, preceding.event)
             return "rejected"
         if self.finalized or self.state.lifecycle == "ended":
             self.rejected += 1
-            self.integrity("New event arrived after call termination.", self.last_event)
+            self.integrity(LATE_EVENT, self.last_event)
             return "rejected"
         expected = self.state.last_sequence + 1
         if sequence - expected > self.reorder or (
@@ -368,13 +375,22 @@ class Session:
         while expected in self.pending:
             self._process(self.pending.pop(expected).event, live_semantic=live_semantic)
             expected += 1
+            if self.state.lifecycle == "ended":
+                if self.pending:
+                    self.integrity(LATE_EVENT, self.last_event)
+                    self.rejected += len(self.pending)
+                    for sequence, pending in self.pending.items():
+                        del self.by_seq[sequence]
+                        del self.by_id[pending.event.event_id]
+                    self.pending.clear()
+                break
         return "buffered" if sequence in self.pending else "processed"
 
     def _semantic_finding(
-        self, result: SemanticEvaluationResult, *, full: bool, hosted: bool = False
+        self, result: SemanticEvaluationResult, *, full: bool, hosted: bool = False, uncertain: bool = False
     ) -> Finding:
         policy = self.policy.policies[result.policy_id]
-        violation = full and result.score >= policy.violation_threshold
+        violation = full and not uncertain and result.score >= policy.violation_threshold
         return self._finding(
             policy.predicate,
             f"Language evidence matched {policy.name.lower()}.",
@@ -404,11 +420,15 @@ class Session:
             return self.result()
         if reason:
             self.integrity(reason)
+        if self.trust == Trust.PUBLIC:
+            self.integrity("Public input cannot attest that structured call evidence is complete.")
+        if self.risk is not None and not any(event.actor == "agent" for event in self.messages):
+            self.integrity("Agent transcript evidence is unavailable.", self.last_event)
         if self.state.lifecycle != "ended":
             self.integrity("Required call start/end lifecycle evidence is incomplete.", self.last_event)
         if self.pending:
             self.integrity(
-                "Call contains an unresolved sequence gap.", next(iter(self.pending.values())).event
+                "Call contains an unresolved sequence gap.", self.pending[min(self.pending)].event
             )
         if ended_at is not None and ended_at != self.ended_at:
             self.integrity("Envelope end timestamp conflicts with the lifecycle record.", self.last_event)
@@ -423,7 +443,9 @@ class Session:
                     list(self.alerts.values()),
                 )
                 for score in self.routing.findings:
-                    finding = self._semantic_finding(score, full=True, hosted=True)
+                    finding = self._semantic_finding(
+                        score, full=True, hosted=True, uncertain=self.routing.review
+                    )
                     self.semantic[finding.finding_id] = finding
             except Exception:
                 self.routing = ContextResult(status="failed", review=True)
@@ -488,7 +510,9 @@ class Session:
             ended_at=self.ended_at,
         )
 
-    def replay(self, envelope: CallEnvelope, *, live_semantic: bool = False) -> AuditResult:
+    def replay(self, envelope: CallEnvelope, *, live_semantic: bool = True) -> AuditResult:
+        if self.info != envelope.info():
+            raise ValueError("Envelope metadata conflicts with the audit session.")
         for event in envelope.events:
             self.ingest(event, live_semantic=live_semantic)
         return self.finalize(ended_at=envelope.ended_at)

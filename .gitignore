@@ -9,6 +9,7 @@ runtime/
 *.db
 *.db-wal
 *.db-shm
+*.live-lock
 *.pdf
 dist/
 build/

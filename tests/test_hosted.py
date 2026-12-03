@@ -119,7 +119,9 @@ def test_mock_groq_http_retry_redaction_and_transcript_instructions():
         assert request.headers["Authorization"] == "Bearer test-key"
         if len(sent) == 1:
             return httpx.Response(429, headers={"Retry-After": "0"})
-        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(output())}}]})
+        return httpx.Response(
+            200, json={"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(output())}}]}
+        )
 
     with httpx.Client(transport=httpx.MockTransport(transport)) as client:
         config = settings()
@@ -170,3 +172,30 @@ def test_conflicting_claims_are_not_used():
     claims["detected_violations"] *= 2
     router = Router(settings(), Stub(claims))
     assert call(router).evaluation_status == "contradictory_output"
+
+
+def test_uncertain_hosted_claim_cannot_confirm_language_violation():
+    router = Router(settings(), Stub(output(review=True)))
+    result = call(router)
+    assert result.decision == Decision.REVIEW_REQUIRED
+    assert any(f.model_id and f.decision == Decision.REVIEW_REQUIRED for f in result.findings)
+
+
+def test_rate_limit_wait_that_exceeds_deadline_ends_attempt():
+    wire = httpx.MockTransport(lambda _: httpx.Response(429, headers={"Retry-After": "300"}))
+    with httpx.Client(transport=wire) as client:
+        cfg = settings(timeout=0.8)
+        router = Router(cfg, GroqProvider(cfg, client))
+        assert call(router).evaluation_status == "rate_limited"
+        assert router.requests == 1
+
+
+@pytest.mark.parametrize("finish_reason", ["length", "tool_calls", "content_filter"])
+def test_abnormal_completion_cannot_supply_a_verdict(finish_reason):
+    body = {"choices": [{"finish_reason": finish_reason, "message": {"content": json.dumps(output())}}]}
+    wire = httpx.MockTransport(lambda _: httpx.Response(200, json=body))
+    with httpx.Client(transport=wire) as client:
+        cfg = settings(retries=0)
+        result = call(Router(cfg, GroqProvider(cfg, client)))
+    assert result.decision == Decision.REVIEW_REQUIRED
+    assert result.evaluation_status == "invalid_response"

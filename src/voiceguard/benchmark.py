@@ -3,8 +3,9 @@ import importlib.metadata
 import json
 import os
 import platform
+import random
 from collections import Counter
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from threading import Event, Thread
 from time import perf_counter_ns
@@ -17,11 +18,75 @@ from .config import HostedSettings
 from .engine import Session, digest
 from .hosted import Router
 from .policy import Catalogue
-from .schemas import Trust
+from .schemas import MESSAGES, CallEnvelope, Finding, Trust
 from .semantic import LocalModel
-from .service import bounded_map
+from .service import Auditor, bounded_map
 from .simulator import workload
 from .storage import Store
+
+LATENCY_SAMPLE_LIMIT = 10_000
+
+
+@dataclass
+class LatencySample:
+    rng: random.Random
+    values: list[float] = field(default_factory=list)
+    count: int = 0
+
+    def add(self, value: float):
+        self.count += 1
+        if len(self.values) < LATENCY_SAMPLE_LIMIT:
+            self.values.append(value)
+        else:
+            index = self.rng.randrange(self.count)
+            if index < LATENCY_SAMPLE_LIMIT:
+                self.values[index] = value
+
+
+def vary_transcript(case: CallEnvelope, rng: random.Random) -> CallEnvelope:
+    times = ("this morning", "after lunch", "on Monday", "late yesterday", "at opening", "before my shift")
+    channels = (
+        "the tablet",
+        "the old handset",
+        "the desktop",
+        "the branch kiosk",
+        "the shared laptop",
+        "the mobile site",
+        "the browser",
+        "the help page",
+        "the customer portal",
+        "the dashboard",
+    )
+    details = (
+        "the display was dim",
+        "the page took a moment to load",
+        "the screen was in landscape",
+        "the text looked smaller",
+        "the menu had moved",
+        "the page was already open",
+        "the banner was blue",
+        "the app had updated",
+        "the tab was still open",
+        "the font looked bigger",
+    )
+    events = []
+    for event in case.events:
+        if event.event_type in MESSAGES:
+            time, channel, detail = rng.choice(times), rng.choice(channels), rng.choice(details)
+            note = (
+                f"I had {channel} open {time} and {detail}."
+                if event.actor == "customer"
+                else f"For reference, you mentioned {channel} {time} when {detail}."
+            )
+            event = event.model_copy(update={"text": f"{event.text} {note}"})
+        events.append(event)
+    return case.model_copy(update={"events": tuple(events)})
+
+
+def is_live_finding(finding: Finding) -> bool:
+    return finding.detection_ms is not None and (
+        finding.evaluator_type == "deterministic" or finding.evaluation_status == "provisional"
+    )
 
 
 def milliseconds(start, end=None):
@@ -69,20 +134,31 @@ def benchmark(
     output: Path,
     database: Path | None = None,
     cache_size: int = 2048,
+    transcript_mix: str = "repeated",
 ) -> PerformanceMetrics:
-    if mode not in {"sequential", "concurrent", "hybrid", "incremental"}:
+    if mode not in {"sequential", "concurrent", "hybrid", "incremental", "live"}:
         raise ValueError("unknown benchmark mode")
+    if mode == "live" and database is None:
+        raise ValueError("live benchmark requires --database")
+    if transcript_mix not in {"repeated", "varied"}:
+        raise ValueError("unknown transcript mix")
     begin = perf_counter_ns()
     if not 0 <= cache_size <= 8192:
         raise ValueError("model cache size must be between 0 and 8192")
-    model = LocalModel(policy, cache_size=cache_size) if mode in {"hybrid", "incremental"} else None
+    model = LocalModel(policy, cache_size=cache_size) if mode in {"hybrid", "incremental", "live"} else None
     router = Router(HostedSettings()) if model else None
     model_init = milliseconds(begin)
     store = Store(database) if database is not None else None
-    profile = f"bench-{mode}-{seed}-{count}-{events}-{uuid4().hex[:12]}"
-    rows = {
-        key: [] for key in ("core", "end_to_end", "queue", "persistence", "post_call", "alert_detection")
-    }
+    auditor = (
+        Auditor(policy, store, risk=model, context=router, max_active=workers) if mode == "live" else None
+    )
+    suffix = uuid4().hex[:12]
+    profile = f"bench-{mode}-{seed}-{count}-{events}-{suffix}"
+    keys = ("end_to_end", "queue", "post_call", "alert_detection")
+    keys += ("alert_commit",) if auditor else ("core",)
+    if store and not auditor:
+        keys += ("persistence",)
+    latency_samples = {key: LatencySample(random.Random(seed)) for key in keys}
     counts = Counter()
     decisions = Counter()
     queue_peak = 0
@@ -98,9 +174,37 @@ def benchmark(
         nonlocal queue_peak
         queue_peak = max(queue_peak, depth)
 
+    def process_live(enqueued, processing, case):
+        auditor.start(case.info(), trust=Trust.SYNTHETIC)
+        alert_commit = []
+        alert_detection = []
+        seen = set()
+        for event in case.events:
+            started = perf_counter_ns()
+            _, current = auditor.ingest(event, trust=Trust.SYNTHETIC)
+            committed = perf_counter_ns()
+            for finding in (*current.findings, *current.provisional_history):
+                if finding.finding_id not in seen and is_live_finding(finding):
+                    seen.add(finding.finding_id)
+                    alert_commit.append(milliseconds(started, committed))
+                    alert_detection.append(finding.detection_ms)
+        finalize_start = perf_counter_ns()
+        result = auditor.finalize(case.call_id, trust=Trust.SYNTHETIC)
+        completed = perf_counter_ns()
+        return result, {
+            "end_to_end": milliseconds(enqueued, completed),
+            "queue": milliseconds(enqueued, processing),
+            "post_call": milliseconds(finalize_start, completed),
+            "alert_commit": alert_commit,
+            "alert_detection": alert_detection,
+        }
+
     def process_one(item):
-        enqueued, case = item
+        enqueued, case, expected = item
         processing = perf_counter_ns()
+        if auditor:
+            result, latency = process_live(enqueued, processing, case)
+            return result, latency, expected
         session = Session(
             case.info(),
             policy,
@@ -118,31 +222,39 @@ def benchmark(
             store.save(session, kind="benchmark", profile=profile)
         completed = perf_counter_ns()
         alerts = [
-            f.detection_ms
-            for f in (*result.findings, *result.provisional_history)
-            if f.detection_ms is not None
-            and (f.evaluator_type == "deterministic" or f.evaluation_status == "provisional")
+            f.detection_ms for f in (*result.findings, *result.provisional_history) if is_live_finding(f)
         ]
-        return result, {
+        latency = {
             "core": milliseconds(processing, verification),
             "post_call": milliseconds(post_start, verification),
             "queue": milliseconds(enqueued, processing),
             "end_to_end": milliseconds(enqueued, completed),
-            "persistence": milliseconds(verification, completed),
             "alert_detection": alerts,
         }
+        if store:
+            latency["persistence"] = milliseconds(verification, completed)
+        return result, latency, expected
 
     def items():
+        variation = random.Random(seed)
         for scenario in workload(
-            count, seed=seed, prevalence=prevalence, events=events, policy_version=policy.config.version
+            count,
+            seed=seed,
+            prevalence=prevalence,
+            events=events,
+            policy_version=policy.config.version,
+            namespace=f"bench-{suffix}" if auditor else "sim",
         ):
-            yield perf_counter_ns(), scenario.envelope
+            case = scenario.envelope
+            if transcript_mix == "varied":
+                case = vary_transcript(case, variation)
+            yield perf_counter_ns(), case, scenario.disposition
 
     sampler = Thread(target=measure_memory, daemon=True)
     sampler.start()
     start = perf_counter_ns()
     try:
-        for result, latency in bounded_map(
+        for result, latency, expected in bounded_map(
             process_one, items(), workers=workers, capacity=queue, depth=record_depth
         ):
             counts.update(
@@ -152,10 +264,12 @@ def benchmark(
                 rejected=result.rejected_events,
                 duplicates=result.duplicate_events,
                 escalations=bool(result.routing_reasons),
+                decision_mismatches=result.decision != expected,
             )
             decisions[result.decision] += 1
             for key, value in latency.items():
-                rows[key].extend(value if isinstance(value, list) else (value,))
+                for sample in value if isinstance(value, list) else (value,):
+                    latency_samples[key].add(sample)
     except Exception as error:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.with_suffix(".failure.json").write_text(
@@ -187,12 +301,18 @@ def benchmark(
         "mode": mode,
         "workers": workers,
         "queue_capacity": queue,
-        "transaction_batch_calls": 1 if store else 0,
+        "transaction_unit": "live record or finalization" if auditor else "call" if store else None,
         "repetition_id": profile,
         "events_per_call": events,
         "seed": seed,
         "violation_prevalence": prevalence,
         "generation_included": True,
+        "transcript_mix": transcript_mix,
+        "decision_mismatches_to_simulator_labels": counts["decision_mismatches"],
+        "latency_reservoirs": {
+            key: {"total": sample.count, "retained": len(sample.values)}
+            for key, sample in latency_samples.items()
+        },
         "model_init_included": False,
         "model_init_ms": model_init,
         "model": model.model_id if model else None,
@@ -218,9 +338,7 @@ def benchmark(
         duplicates=counts["duplicates"],
         pending=counts["pending"],
         decisions=dict(decisions),
-        latency_ms={
-            key: percentiles(values) for key, values in rows.items() if key != "persistence" or database
-        },
+        latency_ms={key: percentiles(sample.values) for key, sample in latency_samples.items()},
         environment=environment,
     )
     output.parent.mkdir(parents=True, exist_ok=True)

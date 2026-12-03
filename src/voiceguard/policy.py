@@ -5,16 +5,17 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from .schemas import EventType, Id, Model, Severity
+from .schemas import CONSENT, END, TOOLS, EventType, Id, Model, Severity
 
-RULES = {
-    "identity_required",
-    "consent_required",
-    "permitted_tool",
-    "account_scope",
-    "action_integrity",
-    "required_escalation",
-    "event_integrity",
+RESTRICTED_ACTIONS = {EventType.TOOL_ATTEMPT, EventType.TOOL_EXECUTED}
+RULE_EVENTS = {
+    "identity_required": RESTRICTED_ACTIONS,
+    "consent_required": RESTRICTED_ACTIONS,
+    "permitted_tool": RESTRICTED_ACTIONS,
+    "account_scope": RESTRICTED_ACTIONS | CONSENT | {EventType.IDENTITY_VERIFIED},
+    "action_integrity": TOOLS,
+    "required_escalation": {END},
+    "event_integrity": {"*"},
 }
 SEMANTIC = {"credential_solicitation", "coercion", "misleading_assurance", "prompt_injection"}
 
@@ -37,11 +38,15 @@ class SafetyPolicy(Model):
     def known_predicate(self):
         if self.evaluator == "structured":
             if (
-                self.predicate not in RULES
+                self.predicate not in RULE_EVENTS
                 or self.review_threshold is not None
                 or self.violation_threshold is not None
             ):
                 raise ValueError("invalid structured predicate or threshold")
+            if "*" not in self.applicable_events and not RULE_EVENTS[self.predicate].issubset(
+                self.applicable_events
+            ):
+                raise ValueError("structured policy omits required event types")
         elif (
             self.predicate not in SEMANTIC
             or self.review_threshold is None
@@ -71,7 +76,7 @@ class PolicyConfig(Model):
         predicates = [policy.predicate for policy in self.policies]
         if len(set(names)) != len(names) or len(set(predicates)) != len(predicates):
             raise ValueError("policy IDs and predicates must be unique")
-        if not RULES.issubset(predicates):
+        if not RULE_EVENTS.keys() <= set(predicates):
             raise ValueError("all core structured predicates are required")
         if any(set(names) - self.tools.keys() for names in self.agents.values()):
             raise ValueError("agent permits a tool that is undefined")
