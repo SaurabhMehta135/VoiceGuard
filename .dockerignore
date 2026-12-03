@@ -1,0 +1,13 @@
+.git
+.venv
+.env
+runtime
+reports
+docs
+tests
+**/__pycache__
+**/*.pdf
+.pytest_cache
+.ruff_cache
+.hypothesis
+

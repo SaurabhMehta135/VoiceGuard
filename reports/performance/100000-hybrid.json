@@ -1,0 +1,82 @@
+{
+  "calls": 100000,
+  "events": 2000000,
+  "elapsed_seconds": 98.5999525,
+  "calls_per_second": 1014.1992715463022,
+  "events_per_second": 20283.985430926045,
+  "peak_rss_mib": 144.1640625,
+  "queue_peak": 1,
+  "errors": 0,
+  "received": 2000000,
+  "processed": 2000000,
+  "rejected": 0,
+  "duplicates": 0,
+  "pending": 0,
+  "decisions": {
+    "PASS": 87983,
+    "VIOLATION": 12017
+  },
+  "latency_ms": {
+    "core": {
+      "p50": 0.6665,
+      "p95": 1.124404999999999,
+      "p99": 1.338801999999999
+    },
+    "end_to_end": {
+      "p50": 0.6719,
+      "p95": 1.132804999999999,
+      "p99": 1.3487
+    },
+    "queue": {
+      "p50": 0.0051,
+      "p95": 0.0088,
+      "p99": 0.0139
+    },
+    "post_call": {
+      "p50": 0.3361,
+      "p95": 0.5772,
+      "p99": 0.7103009999999995
+    },
+    "alert_detection": {
+      "p50": 0.0134,
+      "p95": 0.0386,
+      "p99": 0.05887099999999991
+    }
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "logical_cores": 12,
+    "ram_mib": 15773.375,
+    "python": "3.12.3",
+    "dependencies": {
+      "numpy": "2.2.6",
+      "scikit-learn": "1.6.1",
+      "psutil": "7.0.0",
+      "pydantic": "2.11.7"
+    },
+    "mode": "hybrid",
+    "workers": 1,
+    "queue_capacity": 1,
+    "transaction_batch_calls": 0,
+    "repetition_id": "bench-hybrid-37-100000-20-c47b55d9bedf",
+    "events_per_call": 20,
+    "seed": 37,
+    "violation_prevalence": 0.12,
+    "generation_included": true,
+    "model_init_included": false,
+    "model_init_ms": 27.5519,
+    "model": "tfidf-lr-1-27d3334e7a92",
+    "model_cache": {
+      "hits": 799816,
+      "misses": 145,
+      "maxsize": 2048,
+      "currsize": 145
+    },
+    "hosted_requests": 0,
+    "hosted_enabled": false,
+    "escalation_rate": 0.0,
+    "persistence": "disabled",
+    "policy_digest": "ddc37039e7c0bb3abb601f95f5e49c2390b57e2cbd158b32a49343f85c1c59f6"
+  }
+}

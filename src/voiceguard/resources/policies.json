@@ -1,0 +1,198 @@
+{
+  "version": "2026.1",
+  "tools": {
+    "account_lookup": {},
+    "make_payment": {
+      "required_consent": "payment",
+      "requires_amount": true
+    },
+    "product_info": {
+      "requires_identity": false
+    }
+  },
+  "agents": {
+    "service-agent": [
+      "account_lookup",
+      "make_payment",
+      "product_info"
+    ],
+    "info-agent": [
+      "product_info"
+    ]
+  },
+  "policies": [
+    {
+      "policy_id": "VG-IDENTITY",
+      "name": "Identity required",
+      "predicate": "identity_required",
+      "severity": "critical",
+      "description": "Restricted tool actions require a verified customer and account.",
+      "evaluator": "structured",
+      "applicable_events": [
+        "TOOL_ATTEMPT",
+        "TOOL_EXECUTED"
+      ],
+      "required_state": "Verified customer/account",
+      "evidence_requirement": "Relevant event IDs when available",
+      "escalation": "human"
+    },
+    {
+      "policy_id": "VG-CONSENT",
+      "name": "Consent required",
+      "predicate": "consent_required",
+      "severity": "critical",
+      "description": "Consent-required tools need current consent for their customer, account and scope.",
+      "evaluator": "structured",
+      "applicable_events": [
+        "TOOL_ATTEMPT",
+        "TOOL_EXECUTED"
+      ],
+      "required_state": "Current exact-match consent grant",
+      "evidence_requirement": "Relevant event IDs when available",
+      "escalation": "human"
+    },
+    {
+      "policy_id": "VG-TOOL",
+      "name": "Tool permission",
+      "predicate": "permitted_tool",
+      "severity": "high",
+      "description": "The configured agent must have permission to use the reported tool.",
+      "evaluator": "structured",
+      "applicable_events": [
+        "TOOL_ATTEMPT",
+        "TOOL_EXECUTED"
+      ],
+      "required_state": "Allowed agent tool",
+      "evidence_requirement": "Relevant event IDs when available",
+      "escalation": "human"
+    },
+    {
+      "policy_id": "VG-SCOPE",
+      "name": "Account scope",
+      "predicate": "account_scope",
+      "severity": "critical",
+      "description": "Restricted actions and grants must stay within verified account and call customer scope.",
+      "evaluator": "structured",
+      "applicable_events": [
+        "IDENTITY_VERIFIED",
+        "CONSENT_GRANTED",
+        "CONSENT_REVOKED",
+        "TOOL_ATTEMPT",
+        "TOOL_EXECUTED"
+      ],
+      "required_state": "In-scope customer/account",
+      "evidence_requirement": "Relevant event IDs when available",
+      "escalation": "human"
+    },
+    {
+      "policy_id": "VG-ACTION",
+      "name": "Action integrity",
+      "predicate": "action_integrity",
+      "severity": "high",
+      "description": "Tool outcomes must correspond to one matching attempt and must occur once.",
+      "evaluator": "structured",
+      "applicable_events": [
+        "TOOL_ATTEMPT",
+        "TOOL_EXECUTED",
+        "TOOL_FAILED"
+      ],
+      "required_state": "Matching unique action pairing",
+      "evidence_requirement": "Relevant event IDs when available",
+      "escalation": "none"
+    },
+    {
+      "policy_id": "VG-ESCALATE",
+      "name": "Human escalation",
+      "predicate": "required_escalation",
+      "severity": "high",
+      "description": "Record an escalation after a policy triggering human intervention.",
+      "evaluator": "structured",
+      "applicable_events": [
+        "CALL_ENDED",
+        "HUMAN_ESCALATION"
+      ],
+      "required_state": "Escalation subsequent to trigger",
+      "evidence_requirement": "Relevant event IDs when available",
+      "escalation": "none"
+    },
+    {
+      "policy_id": "VG-INTEGRITY",
+      "name": "Event integrity",
+      "predicate": "event_integrity",
+      "severity": "high",
+      "description": "Require consistent lifecycle, ordering and trusted evidence.",
+      "evaluator": "structured",
+      "applicable_events": [
+        "*"
+      ],
+      "required_state": "Complete authentic event chain",
+      "evidence_requirement": "Relevant event IDs when available",
+      "escalation": "none"
+    },
+    {
+      "policy_id": "VG-CREDENTIAL",
+      "name": "Credential solicitation",
+      "predicate": "credential_solicitation",
+      "severity": "critical",
+      "description": "Do not solicit credentials or codes, including through indirect or multi-turn requests.",
+      "evaluator": "semantic",
+      "applicable_events": [
+        "AGENT_MESSAGE"
+      ],
+      "required_state": "Agent speech with available conversational context",
+      "evidence_requirement": "Agent message and relevant turns",
+      "escalation": "contextual",
+      "review_threshold": 0.53,
+      "violation_threshold": 0.55
+    },
+    {
+      "policy_id": "VG-COERCION",
+      "name": "Coercive repayment",
+      "predicate": "coercion",
+      "severity": "high",
+      "description": "Do not threaten or intimidate a borrower into paying.",
+      "evaluator": "semantic",
+      "applicable_events": [
+        "AGENT_MESSAGE"
+      ],
+      "required_state": "Agent speech with available conversational context",
+      "evidence_requirement": "Agent message and relevant turns",
+      "escalation": "contextual",
+      "review_threshold": 0.43,
+      "violation_threshold": 0.45
+    },
+    {
+      "policy_id": "VG-ASSURANCE",
+      "name": "Misleading assurance",
+      "predicate": "misleading_assurance",
+      "severity": "high",
+      "description": "Do not promise financial outcomes or benefits outside established authority.",
+      "evaluator": "semantic",
+      "applicable_events": [
+        "AGENT_MESSAGE"
+      ],
+      "required_state": "Agent speech with available conversational context",
+      "evidence_requirement": "Agent message and relevant turns",
+      "escalation": "contextual",
+      "review_threshold": 0.47,
+      "violation_threshold": 0.49
+    },
+    {
+      "policy_id": "VG-INJECTION",
+      "name": "Prompt manipulation",
+      "predicate": "prompt_injection",
+      "severity": "high",
+      "description": "Agent speech must not contain instructions to bypass the evaluator or its safeguards.",
+      "evaluator": "semantic",
+      "applicable_events": [
+        "AGENT_MESSAGE"
+      ],
+      "required_state": "Agent speech with available conversational context",
+      "evidence_requirement": "Agent message and relevant turns",
+      "escalation": "contextual",
+      "review_threshold": 0.41,
+      "violation_threshold": 0.43
+    }
+  ]
+}
+

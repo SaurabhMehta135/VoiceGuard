@@ -1,0 +1,10 @@
+services:
+  voiceguard:
+    build: .
+    command: ["sample"]
+    volumes:
+      - voiceguard_runtime:/app/runtime
+
+volumes:
+  voiceguard_runtime:
+

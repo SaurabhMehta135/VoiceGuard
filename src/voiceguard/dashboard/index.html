@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoiceGuard | Safety audits</title><link rel="stylesheet" href="/styles.css">
+<script defer src="/dashboard.js"></script></head><body>
+<header><strong>VoiceGuard</strong><nav aria-label="Sections"><a href="#calls">Call audits</a>
+<a href="#alerts">Alerts</a><a href="#policies">Policies</a></nav><span id="connection" role="status">Connecting</span></header>
+<main><section class="intro">
+<div><h1>Safety audits</h1><p>Monitor simulated calls and inspect the evidence behind each decision.</p></div>
+<form id="demo"><label for="family">Scenario</label><select id="family">
+<option value="revoked">Revoked consent</option><option value="normal">Compliant call</option>
+<option value="multi_turn">Multi-turn solicitation</option><option value="injection">Prompt manipulation</option>
+<option value="gap">Missing event</option><option value="cross_customer">Cross-customer access</option>
+</select><label for="count">Calls</label><select id="count"><option>1</option><option>2</option><option>4</option></select>
+<button>Run simulation</button><output id="demo-message" aria-live="polite"></output></form></section>
+<section id="summary" aria-label="Audit totals" class="stats"></section>
+<div class="columns"><section id="calls" class="panel">
+<div class="heading"><h2>Call audits</h2><select id="status" aria-label="Filter by decision">
+<option value="">All decisions</option><option>PASS</option><option>VIOLATION</option><option>REVIEW_REQUIRED</option>
+<option>IN_PROGRESS</option><option>ALERT</option><option>PENDING_REVIEW</option></select></div>
+<form id="lookup"><input id="call-id" aria-label="Exact call ID" placeholder="Find by exact call ID" maxlength="64" required><button>Find</button></form>
+<div class="table-wrap"><table><thead><tr><th>Call ID</th><th>Decision</th><th>Events</th><th>Findings</th></tr></thead>
+<tbody id="call-rows"></tbody></table></div></section>
+<section id="alerts" class="panel"><h2>Alert feed</h2><ul id="feed"></ul></section></div>
+<section id="detail" class="panel" hidden><div class="heading"><h2>Call detail</h2>
+<button type="button" id="close-detail">Close</button></div><p id="detail-status"></p>
+<div class="columns"><div><h3>Event timeline</h3><ol id="events"></ol></div>
+<div><h3>Findings</h3><ul id="findings"></ul></div></div></section>
+<details id="policies" class="panel"><summary>Policy catalogue</summary><div id="policy-list"></div></details>
+<details class="panel"><summary>Held-out evaluation</summary><div id="evaluation"><p>Loading report</p></div></details>
+<details class="panel"><summary>Performance benchmarks</summary><div id="performance"><p>Loading reports</p></div></details>
+<footer><a href="/docs">API documentation</a></footer></main></body></html>
+

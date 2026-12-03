@@ -1,0 +1,71 @@
+{
+  "environment": {
+    "host": "Windows 11, AMD Ryzen 5 5600H, 15.4 GiB RAM",
+    "docker_engine": "29.10.1",
+    "container_platform": "linux/amd64",
+    "container_python": "3.12.12",
+    "local_python": "3.12.3",
+    "uv": "0.13.7",
+    "final_image_bytes": 489934945
+  },
+  "measurement": "Wall-clock time from invocation through sample exit, including requested build or installation",
+  "runs": [
+    {
+      "name": "first Docker build with initial pulls",
+      "commands": [
+        "docker compose run --build --rm voiceguard"
+      ],
+      "seconds": 84.4072522,
+      "exit_code": 0,
+      "note": "Initial single-stage image; base images and dependencies downloaded."
+    },
+    {
+      "name": "forced Docker rebuild with base images cached",
+      "commands": [
+        "docker compose --progress plain build --no-cache",
+        "docker compose run --rm voiceguard"
+      ],
+      "seconds": 212.7277491,
+      "exit_code": 0,
+      "note": "Single-stage runtime. Dependency preparation took approximately 178 seconds."
+    },
+    {
+      "name": "final multi-stage runtime with cached dependencies",
+      "commands": [
+        "docker compose run --build --rm voiceguard"
+      ],
+      "seconds": 19.6880987,
+      "exit_code": 0
+    },
+    {
+      "name": "final multi-stage runtime fully cached",
+      "commands": [
+        "docker compose run --build --rm voiceguard"
+      ],
+      "seconds": 8.5302812,
+      "exit_code": 0
+    },
+    {
+      "name": "fresh local environment with uv cache disabled",
+      "commands": [
+        "uv run --locked --no-dev voiceguard sample --output runtime/sample-clean"
+      ],
+      "seconds": 37.8544402,
+      "exit_code": 0,
+      "environment_overrides": {
+        "UV_PROJECT_ENVIRONMENT": "runtime/sample-fresh-venv",
+        "UV_NO_CACHE": "1",
+        "UV_LINK_MODE": "copy"
+      }
+    },
+    {
+      "name": "local cached",
+      "commands": [
+        "uv run --locked voiceguard sample"
+      ],
+      "seconds": 4.1572579,
+      "exit_code": 0
+    }
+  ]
+}
+

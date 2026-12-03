@@ -1,0 +1,2 @@
+{"call_id": "sim-42-000000", "family": "normal", "expected": "PASS", "policies": []}
+{"call_id": "sim-42-000001", "family": "revoked", "expected": "VIOLATION", "policies": ["VG-CONSENT"]}

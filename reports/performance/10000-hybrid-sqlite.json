@@ -1,0 +1,87 @@
+{
+  "calls": 10000,
+  "events": 200000,
+  "elapsed_seconds": 26.1005609,
+  "calls_per_second": 383.13352875110047,
+  "events_per_second": 7662.67057502201,
+  "peak_rss_mib": 129.3046875,
+  "queue_peak": 1,
+  "errors": 0,
+  "received": 200000,
+  "processed": 200000,
+  "rejected": 0,
+  "duplicates": 0,
+  "pending": 0,
+  "decisions": {
+    "PASS": 8781,
+    "VIOLATION": 1219
+  },
+  "latency_ms": {
+    "core": {
+      "p50": 0.69645,
+      "p95": 1.0444499999999992,
+      "p99": 1.5751660000000014
+    },
+    "end_to_end": {
+      "p50": 1.5454,
+      "p95": 2.5839949999999985,
+      "p99": 32.10999700000001
+    },
+    "queue": {
+      "p50": 0.0058,
+      "p95": 0.0109,
+      "p99": 0.01740100000000002
+    },
+    "persistence": {
+      "p50": 0.8357,
+      "p95": 1.4801099999999998,
+      "p99": 31.251906000000027
+    },
+    "post_call": {
+      "p50": 0.3392,
+      "p95": 0.520905,
+      "p99": 0.8053420000000009
+    },
+    "alert_detection": {
+      "p50": 0.0143,
+      "p95": 0.042,
+      "p99": 0.05220299999999997
+    }
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "logical_cores": 12,
+    "ram_mib": 15773.375,
+    "python": "3.12.3",
+    "dependencies": {
+      "numpy": "2.2.6",
+      "scikit-learn": "1.6.1",
+      "psutil": "7.0.0",
+      "pydantic": "2.11.7"
+    },
+    "mode": "hybrid",
+    "workers": 1,
+    "queue_capacity": 1,
+    "transaction_batch_calls": 1,
+    "repetition_id": "bench-hybrid-37-10000-20-93e947df58fd",
+    "events_per_call": 20,
+    "seed": 37,
+    "violation_prevalence": 0.12,
+    "generation_included": true,
+    "model_init_included": false,
+    "model_init_ms": 27.1651,
+    "model": "tfidf-lr-1-27d3334e7a92",
+    "model_cache": {
+      "hits": 79760,
+      "misses": 145,
+      "maxsize": 2048,
+      "currsize": 145
+    },
+    "hosted_requests": 0,
+    "hosted_enabled": false,
+    "escalation_rate": 0.0,
+    "persistence": "SQLite wal synchronous=NORMAL",
+    "policy_digest": "ddc37039e7c0bb3abb601f95f5e49c2390b57e2cbd158b32a49343f85c1c59f6"
+  }
+}
