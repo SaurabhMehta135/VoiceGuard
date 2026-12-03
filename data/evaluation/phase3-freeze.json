@@ -1,0 +1,81 @@
+{
+  "frozen_date_ist": "2026-12-03",
+  "sha256": {
+    "phase3-final.json": "16d8b11d8fc7b82d402bc29c2491a4e96316dea43f9cdde1922c02c1ef55b145",
+    "phase3-final-labels.json": "249fd6063dc3e9303e17886bd74a2b6fef6ad9dd7837566ebbb2bf6c21a592c5"
+  },
+  "local": {
+    "variant": "contextual",
+    "model_id": "tfidf-lr-3-contextual-d5d748995db2",
+    "cutoffs": {
+      "credential_solicitation": [
+        0.56,
+        0.57
+      ],
+      "coercion": [
+        0.35,
+        0.71
+      ],
+      "misleading_assurance": [
+        0.44,
+        0.45
+      ],
+      "prompt_injection": [
+        0.66,
+        0.67
+      ]
+    }
+  },
+  "baseline": {
+    "model_id": "tfidf-lr-2-8f500ecf3f32",
+    "cutoffs": {
+      "credential_solicitation": [
+        0.44,
+        0.45
+      ],
+      "coercion": [
+        0.37,
+        0.57
+      ],
+      "misleading_assurance": [
+        0.58,
+        0.59
+      ],
+      "prompt_injection": [
+        0.35,
+        0.41
+      ]
+    }
+  },
+  "routing": "uncertainty",
+  "sampling_rate": 0.05,
+  "sampling_seed": 37,
+  "hosted_model": "openai/gpt-oss-120b",
+  "hosted_cohort": [
+    "F020",
+    "F010",
+    "F043",
+    "F052",
+    "F025",
+    "F055",
+    "F058",
+    "F003",
+    "F044",
+    "F042",
+    "F019",
+    "F030",
+    "F029",
+    "F014",
+    "F056",
+    "F026",
+    "F051",
+    "F057",
+    "F009",
+    "F004",
+    "F013",
+    "F041",
+    "F034",
+    "F033"
+  ],
+  "selection": "Local model and cutoffs selected on 40 validation cases. Uncertainty routing won the request-count tie on 20 hosted validation cases, with seeded 5% safe-call sampling retained. Final evaluation had not run when frozen."
+}

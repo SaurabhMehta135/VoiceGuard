@@ -15,7 +15,7 @@ from .evaluation import calibrate, evaluate
 from .hosted import GroqProvider, Router
 from .policy import Catalogue
 from .schemas import AuditResult, CallEnvelope, CallEvent, CallInfo, Id, Trust
-from .semantic import LocalModel
+from .semantic import LocalModel, contextual_catalogue
 from .service import Auditor, CapacityError, bounded_map, play
 from .simulator import CASE_NAMES, generate, workload
 from .storage import Conflict, Store
@@ -200,6 +200,12 @@ def sample(settings, policy, risk, route, out):
 def parser():
     root = argparse.ArgumentParser(prog="voiceguard", description="Audit synthetic voice-agent events.")
     root.add_argument("--policy", type=Path, help="Use an alternative validated policy catalogue.")
+    root.add_argument(
+        "--semantic-profile",
+        choices=("baseline", "contextual"),
+        default="baseline",
+        help="Choose the established model or the experimental higher-recall profile.",
+    )
     commands = root.add_subparsers(dest="command", required=True)
     sample_cmd = commands.add_parser("sample")
     sample_cmd.add_argument("--output", type=Path, default=Path("runtime/sample"))
@@ -310,6 +316,8 @@ def write_workload(args, policy):
 def execute(args):
     settings = Settings.load()
     policy = Catalogue.load(args.policy)
+    if args.policy is None and args.semantic_profile == "contextual":
+        policy = contextual_catalogue(policy)
     if args.command == "generate":
         write_workload(args, policy)
         return 0
@@ -332,10 +340,15 @@ def execute(args):
             database=args.database,
             cache_size=args.cache_size,
             transcript_mix=args.transcript_mix,
+            model_variant=args.semantic_profile,
         )
         emit(asdict(result))
         return 0
-    risk = None if getattr(args, "structured_only", False) else LocalModel(policy)
+    risk = (
+        None
+        if getattr(args, "structured_only", False)
+        else LocalModel(policy, variant=args.semantic_profile)
+    )
     route = router_from_flag(getattr(args, "hosted", False))
     if args.command == "sample":
         sample(settings, policy, risk, route, args.output)

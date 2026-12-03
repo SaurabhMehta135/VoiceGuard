@@ -53,18 +53,23 @@ def metrics(truth, predicted) -> dict:
 
 def calibrate(model: LocalModel) -> dict:
     split = examples("validation")
-    if not model.policies:
-        return {}
     matrix = [model.scores(row["agent"], row["previous"], row.get("following", "")) for row in split]
     categories = [row["category"] for row in split]
+    return calibrate_scores(model.policies, matrix, categories)
+
+
+def calibrate_scores(policies, matrix, categories) -> dict:
+    if not policies:
+        return {}
+    size = len(categories)
     safe = {index for index, category in enumerate(categories) if category == "safe"}
-    truth = [{index for index, cat in enumerate(categories) if cat == p.predicate} for p in model.policies]
+    truth = [{index for index, cat in enumerate(categories) if cat == p.predicate} for p in policies]
     final_choices = []
     for values, actual in zip(zip(*matrix, strict=True), truth, strict=True):
         choices = {}
         for cutoff in [step / 100 for step in range(15, 100, 2)] + [1.0]:
             flagged = frozenset(i for i, score in enumerate(values) if score >= cutoff)
-            if len(flagged - actual) <= math.floor(0.05 * (len(split) - len(actual))):
+            if len(flagged - actual) <= math.floor(0.05 * (size - len(actual))):
                 choices[flagged] = cutoff
         final_choices.append(tuple(choices.items()))
 
@@ -94,9 +99,7 @@ def calibrate(model: LocalModel) -> dict:
 
     def review_rank(combo):
         deferred = set.union(set(), *(set(pending) for pending, _ in combo))
-        if len(deferred) > math.floor(0.15 * len(split)) or len(deferred & safe) > math.floor(
-            0.12 * len(safe)
-        ):
+        if len(deferred) > math.floor(0.15 * size) or len(deferred & safe) > math.floor(0.12 * len(safe)):
             return (-1, -1, ())
         correct = sum(len(pending & actual) for (pending, _), actual in zip(combo, truth, strict=True))
         return (correct, -len(deferred), tuple(cutoff for _, cutoff in combo))
@@ -106,12 +109,10 @@ def calibrate(model: LocalModel) -> dict:
         p.predicate: {
             "review": review,
             "violation": final,
-            "validation": metrics(
-                [i in actual for i in range(len(split))], [i in flagged for i in range(len(split))]
-            ),
+            "validation": metrics([i in actual for i in range(size)], [i in flagged for i in range(size)]),
         }
         for p, (flagged, final), (_, review), actual in zip(
-            model.policies, violations, reviews, truth, strict=True
+            policies, violations, reviews, truth, strict=True
         )
     }
 

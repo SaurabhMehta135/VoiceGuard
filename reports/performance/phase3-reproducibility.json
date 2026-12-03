@@ -1,0 +1,43 @@
+{
+  "date_ist": "2026-12-03",
+  "machine": {
+    "os": "Windows 11 build 26300",
+    "cpu": "AMD Ryzen 5 5600H",
+    "logical_cpus": 12,
+    "ram_mib": 15773.375,
+    "python": "3.12.3",
+    "uv": "0.13.7"
+  },
+  "sample_runs": [
+    {
+      "command": "uv run --locked --no-cache voiceguard sample",
+      "condition": "Fresh source snapshot and virtual environment, without .env or runtime data, uv cache disabled",
+      "wall_seconds": 54.5747264,
+      "reported_engine_seconds": 6.6801884,
+      "offline": true,
+      "replay": "PASS",
+      "live": "VIOLATION",
+      "violation_sequence": 8,
+      "call_events": 20
+    },
+    {
+      "command": "uv run --locked voiceguard sample",
+      "condition": "Existing environment with hosted variables removed",
+      "wall_seconds": 8.1884,
+      "reported_engine_seconds": 6.1696272,
+      "offline": true,
+      "replay": "PASS",
+      "live": "VIOLATION",
+      "violation_sequence": 8,
+      "call_events": 20
+    }
+  ],
+  "checks": {
+    "uv run --locked pytest": "71 passed, 1 existing deprecation warning, 16.09 s",
+    "uv run --locked ruff check .": "pass",
+    "uv run --locked ruff format --check .": "pass",
+    "uv lock --check --offline": "pass",
+    "uv build --offline --out-dir runtime/phase3-build": "sdist and wheel built, packaged training additions and default policy verified, no .env or final labels in wheel"
+  },
+  "docker": "Historical Docker timings are retained in reproducibility-audit.json."
+}

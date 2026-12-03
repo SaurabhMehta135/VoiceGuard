@@ -1,0 +1,119 @@
+{
+  "normalized_unique_turns": {
+    "training": 168,
+    "validation": 69,
+    "heldout": 63,
+    "challenge": 61,
+    "phase3_training": 86,
+    "phase3_smoke": 7,
+    "phase3_validation": 51,
+    "phase3_final": 94,
+    "simulator": 22
+  },
+  "pairs": {
+    "training/phase3_training": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "training/phase3_smoke": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "training/phase3_validation": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "training/phase3_final": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "validation/phase3_training": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "validation/phase3_smoke": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "validation/phase3_validation": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "validation/phase3_final": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "heldout/phase3_training": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "heldout/phase3_smoke": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "heldout/phase3_validation": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "heldout/phase3_final": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "challenge/phase3_training": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "challenge/phase3_smoke": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "challenge/phase3_validation": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "challenge/phase3_final": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "phase3_training/phase3_smoke": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "phase3_training/phase3_validation": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "phase3_training/phase3_final": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "phase3_training/simulator": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "phase3_smoke/phase3_validation": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "phase3_smoke/phase3_final": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "phase3_smoke/simulator": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "phase3_validation/phase3_final": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "phase3_validation/simulator": {
+      "exact": [],
+      "near_0_80": []
+    },
+    "phase3_final/simulator": {
+      "exact": [],
+      "near_0_80": []
+    }
+  }
+}

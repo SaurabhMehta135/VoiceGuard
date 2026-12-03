@@ -37,7 +37,9 @@ Read the JSON from the sample. Look for `sequence_number`, `policy_id` and `evid
 
 TF-IDF represents words and character fragments as numbers. Terms occurring often in one example but rarely across the training corpus contribute more. Character n-grams preserve some information across spelling changes. Logistic regression learns a weight for each feature. Separate binary classifiers score credential solicitation, coercion, misleading assurance and prompt manipulation. `LocalModel.score` preserves roles and neighboring customer turns. A validation-only search sets the decision thresholds. The scores are uncalibrated.
 
-`Router` can ask a hosted evaluator about an uncertain or sampled synthetic call. The provider receives redacted role-labeled turns. Pydantic validates the response's types and bounds. Additional checks verify real evidence references, a known semantic policy and matching severity. Failed checks leave an unresolved case.
+`Router` can ask a hosted evaluator about an uncertain or sampled synthetic call during finalization. The provider receives redacted role-labeled turns. Pydantic validates types and bounds. Additional checks verify the cited events, semantic policy, severity and some cross-turn credential references. Failed checks leave an unresolved case. To see why valid JSON can still be wrong, examine the hosted false alarm on a benign fallback-sequence warning. [Phase 3 worked examples](SEMANTIC_OPTIMIZATION.md)
+
+Try `uv run --locked voiceguard --semantic-profile contextual sample --output runtime/contextual-sample` to compare the validation-selected experimental model offline. It uses the same authorization rules and improves synthetic recall, with more false alarms. The established profile remains the default. The Phase 3 benchmark puts the two local profiles and the hosted captures on matched cases. [Reproduction commands](EVALUATION.md)
 
 ## Why concurrency stays bounded
 

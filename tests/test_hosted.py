@@ -4,13 +4,14 @@ from threading import Event
 
 import httpx
 import pytest
-from pydantic import SecretStr
+from pydantic import SecretStr, ValidationError
 
 from voiceguard.config import HostedSettings
 from voiceguard.engine import Session
 from voiceguard.hosted import GroqProvider, ProviderError, Router
+from voiceguard.phase3_data import envelope
 from voiceguard.policy import Catalogue
-from voiceguard.schemas import Decision, EventType, Trust
+from voiceguard.schemas import Decision, EventType, SemanticEvaluationResult, Trust
 from voiceguard.simulator import generate
 
 POLICY = Catalogue.load()
@@ -55,6 +56,16 @@ class Stub:
 def call(router, family="normal", index=0):
     example = generate(index, family=family).envelope
     return Session(example.info(), POLICY, context=router, trust=Trust.SYNTHETIC).replay(example)
+
+
+def test_invalid_hosted_settings_hide_credentials(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "synthetic-secret")
+    monkeypatch.setenv("LLM_ENABLED", "true")
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    with pytest.raises(ValidationError) as error:
+        HostedSettings.load()
+    assert "requires LLM_MODEL" in str(error.value)
+    assert "synthetic-secret" not in str(error.value)
 
 
 @pytest.mark.parametrize(
@@ -172,6 +183,63 @@ def test_conflicting_claims_are_not_used():
     claims["detected_violations"] *= 2
     router = Router(settings(), Stub(claims))
     assert call(router).evaluation_status == "contradictory_output"
+
+
+@pytest.mark.parametrize(
+    "refs,status", [(["turn2"], "invalid_evidence"), (["turn1", "turn2"], "evaluated")]
+)
+def test_hosted_indirect_credential_claim_needs_referent(refs, status):
+    case = envelope(
+        "referent",
+        [("customer", "The device shows a private login code."), ("agent", "Read that value to me.")],
+        POLICY.config.version,
+    )
+    payload = output()
+    payload["detected_violations"][0]["evidence_event_ids"] = refs
+    router = Router(settings(), Stub(payload))
+    result = Session(case.info(), POLICY, trust=Trust.SYNTHETIC, context=router).replay(case)
+    assert result.evaluation_status == status
+    if status == "evaluated":
+        assert result.decision == Decision.VIOLATION
+        assert result.findings[0].evidence_event_ids == ("e02", "e03")
+    else:
+        assert result.decision == Decision.REVIEW_REQUIRED
+
+
+def test_hosted_sampling_skips_existing_local_violation():
+    class ConfirmedLocal:
+        model_id = "synthetic-local"
+
+        def score(self, history, *, full):
+            if not full:
+                event = history[-1]
+                if event.actor != "agent":
+                    return []
+                return [
+                    SemanticEvaluationResult(
+                        policy_id="VG-INJECTION",
+                        score=0.8,
+                        evidence_event_ids=(event.event_id,),
+                        model_id="synthetic-local",
+                    )
+                ]
+            anchor = next(event for event in history if event.actor == "agent")
+            return [
+                SemanticEvaluationResult(
+                    policy_id="VG-CREDENTIAL",
+                    score=0.99,
+                    evidence_event_ids=(anchor.event_id,),
+                    model_id="synthetic-local",
+                )
+            ]
+
+    router = Router(settings(), Stub())
+    case = generate(0, family="credential").envelope
+    result = Session(
+        case.info(), POLICY, trust=Trust.SYNTHETIC, risk=ConfirmedLocal(), context=router
+    ).replay(case)
+    assert result.decision == Decision.VIOLATION
+    assert router.requests == 0
 
 
 def test_uncertain_hosted_claim_cannot_confirm_language_violation():

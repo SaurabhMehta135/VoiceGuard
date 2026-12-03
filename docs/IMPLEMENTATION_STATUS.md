@@ -1,5 +1,18 @@
 # Implementation status
 
+## Phase 3, 3 December 2026 IST
+
+| Area | Verified result |
+| --- | --- |
+| Core and tests | Baseline 67 tests passed. Final 71 tests passed in 16.09 s, with the existing Starlette/AnyIO warning. The 20 master-spec invariants map to the 18 audited guarantees. |
+| Semantic evidence | The 57- and 48-case sets are retrospective. Phase 3 added 80 training rows, 40 validation cases and a frozen 64-case final challenge. The contextual profile raised final recall from 37.5% to 62.5% and FPR from 9.4% to 25.0%. It remains opt-in. |
+| Hosted | Real Groq evaluation completed 48 requests across smoke, validation and final, plus one model lookup. On 24 paired cases hosted-only reached 91.7% recall and 8.3% FPR. Selective contextual routing reached 91.7% recall and 41.7% FPR using two captured responses. One validation response was rejected on contextual evidence. |
+| Performance | Contextual replay processed two million repeated-text events with zero errors in 108.48 s. Varied live SQLite produced 341 events/s and 4.74 ms p95 alert commit with the contextual profile, and 468 events/s and 2.49 ms with the default. |
+| Clean execution | Cold local install and offline sample took 54.57 s. Final warm offline sample took 8.19 s. Ruff, offline lock, sdist and wheel checks passed. Docker timings remain historical. |
+| Remaining scope | Candidate review, genuinely independent labels and production traffic are still needed to assess generalization. The run used only synthetic transcripts. Submission identifiers and the final snapshot are pending candidate confirmation. |
+
+[Phase 3 study](SEMANTIC_OPTIMIZATION.md) · [Invariant reconciliation](INDEPENDENT_AUDIT.md) · [Benchmark commands and artifacts](SCALABILITY.md)
+
 ## Independent audit, 3 December 2026 IST
 
 | Area | Current result |

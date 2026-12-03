@@ -1,6 +1,18 @@
 # AI assistance log
 
-OpenAI Codex (GPT-6 agent, exact serving model unreported) read the brief and PDF, designed and implemented the first version, then performed the independent repository audit and hardening. Hosted evaluation remained disabled and no real provider requests were sent.
+OpenAI Codex (GPT-6 agent, exact serving model unreported) read the brief and PDF, designed and implemented the first version, then performed the independent repository audit and Phase 3 experiments. The initial work used mocked hosted responses. Phase 3 obtained authorization for one Groq model check and 48 synthetic completions.
+
+## Phase 3 corrections
+
+| Incorrect behavior | Evidence and correction |
+| --- | --- |
+| Initial smoke fixture used unsupported event source, lifecycle actor and envelope fields. | Pydantic rejected the fixture before a completion was attempted. The smoke and labeled study now construct schema-valid synthetic envelopes with simulator provenance and platform lifecycle actors. |
+| The first prompt accepted a credential claim without its antecedent. | Groq's SM01 cited the agent relay turn alone. Added explicit cross-turn citation instructions and a guard for recognizable nearby credential referents. The validation run rejected an incomplete citation and preserved review. |
+| An invalid hosted configuration could render the input dictionary in a validation error. | The inherited Pydantic error formatting exposed a synthetic credential when a model was missing. Hosted settings now hide input values in error messages, with a regression test. |
+| The routing test double lacked a model ID. | The first 70-case run failed during session initialization because `RiskEvaluator` requires `model_id`. Fixed the test double and kept the provisional-context setup that would route without the skip. |
+| The first clean-execution wrapper set its destination too late, and the first build command used an unsupported flag. | Moved the snapshot path into the parent environment before spawning Python and reran from a clean copy. Used `uv build --offline` and verified the lockfile separately. Neither failed invocation is used in timing or packaging claims. |
+| A draft reported detection latency as commit latency. | The varied contextual run measured 3.68 ms p95 to detection and 4.74 ms p95 to persisted alert. The benchmark JSON distinguishes the series and the submission uses the commit measurement. |
+| Validation suggested the contextual model was suitable for default use. | Frozen final results exposed eight benign violations versus three for the established model. Restored the original default and retained the candidate as an explicit experimental profile without tuning against final labels. |
 
 ## Catalogue validation error
 

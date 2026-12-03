@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, StringConstraints, model_validator
+from pydantic import ConfigDict, Field, SecretStr, StringConstraints, model_validator
 
 from .schemas import Model
 
@@ -56,6 +56,8 @@ class Settings(Model):
 
 
 class HostedSettings(Model):
+    model_config = ConfigDict(hide_input_in_errors=True)
+
     enabled: bool = False
     provider: Literal["groq"] = "groq"
     model: ModelName | None = None

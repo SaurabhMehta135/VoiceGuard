@@ -21,7 +21,9 @@ An unauthorized attempt yields a concern. A trusted executed action against an e
 
 ## Language and decisions
 
-`LocalModel` scores each agent turn with separate features for adjacent customer turns. Post-call scoring may see a following customer turn. Full replay runs both scoring passes for the same routing evidence. The hosted `Router` handles local uncertainty, critical and multi-turn candidates, context changes, and sampled calls when enabled. Its response must cite semantic policy IDs and valid agent evidence. A hosted response never erases a confirmed deterministic finding. An uncertain hosted claim can only contribute to review. Public input alone cannot establish complete structured evidence, and a hybrid run without agent messages requires review. Live provisional findings remain in the history, including later resolution records.
+`LocalModel` scores each agent turn with separate features for adjacent customer turns. Post-call scoring may see a following customer turn. The optional contextual profile adds a bounded second-turn lookback, labeled contrasts and role-marked concept features. The selected model ID and policy digest identify the profile for replay. Full replay runs both scoring passes for the same routing evidence. [Profile evaluation](SEMANTIC_OPTIMIZATION.md)
+
+On eligible synthetic calls the hosted `Router` handles local uncertainty, context changes and a seeded sample of locally clear calls. It skips calls that already have an automatic local semantic violation. Provider evidence must name actual agent turns and known semantic policies. For indirect credential claims, the adapter checks nearby customer references when the agent relies on a recognizable antecedent. The hosted response adds evidence only. Confirmed deterministic and semantic violations remain in the decision, and uncertain hosted claims can contribute to review. Public input alone cannot establish complete structured evidence, and a hybrid run without agent messages requires review. Live provisional findings remain in the history, including later resolution records.
 
 ## Concurrency and persistence
 

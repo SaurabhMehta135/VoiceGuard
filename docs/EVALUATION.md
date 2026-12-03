@@ -1,5 +1,26 @@
 # Evaluation methodology
 
+## Phase 3 results and reproduction
+
+The new challenge has 64 examples in 32 scenario families. The contextual model was selected on a separate 40-case validation split. It reached 62.5% strict recall and 25.0% FPR on the final challenge. The established profile reached 37.5% recall and 9.4% FPR and remains the default. On the same 24-case hosted cohort, Groq reached 91.7% strict recall and 8.3% FPR. Selective routing with the contextual model reached 91.7% recall and 41.7% FPR, using two of the captured responses. Both routed cases had already been marked for human review locally. [Case analysis, Wilson intervals and comparisons](SEMANTIC_OPTIMIZATION.md)
+
+Run these commands from the repository root. They read the frozen data and captured provider responses locally.
+
+```sh
+uv run --locked python -m voiceguard.phase3 final --audit-splits --output runtime/phase3-leakage.json
+uv run --locked python -m voiceguard.phase3 validation --recorded-hosted reports/evaluation/phase3-hosted-validation.json --output runtime/phase3-validation.json
+uv run --locked python -m voiceguard.phase3 final --recorded-hosted reports/evaluation/phase3-hosted-final.json --output runtime/phase3-final.json
+uv run --locked voiceguard --semantic-profile contextual evaluate --output runtime/contextual-diagnostic
+```
+
+To repeat the real hosted study after obtaining authorization, use each of `smoke`, `validation` or `final` as the first argument to the command below, with a fresh output file. Set `LLM_ENABLED=true`, `LLM_MODEL=openai/gpt-oss-120b`, `LLM_MAX_OUTPUT_TOKENS=900` and `LLM_MAX_REQUESTS_PER_RUN` to at least the cohort size in the shell, and supply the credential through `GROQ_API_KEY`. The three cohorts are bounded at 4, 20 and 24 one-attempt calls. The reproducible smoke now uses the stronger prompt and citation guard added after the original smoke. Live responses may vary.
+
+```sh
+uv run --locked python -m voiceguard.phase3 final --hosted --output runtime/hosted-final-repeat.json
+```
+
+## Historical evaluation before Phase 3
+
 ## Dataset provenance and leakage
 
 The original training, validation and held-out splits used 108, 33 and 57 hand-authored examples. The audit added 44 training and 28 validation rows, including more benign refusals, quotations, contextual cases and varied policy language. The original 57 rows and their report are preserved. They became a retrospective development set when the original errors were examined.
@@ -25,9 +46,9 @@ The original per-policy FPR constraint did not control how often any policy flag
 
 Role-separated context was retained in the validation tie to represent speaker and neighboring-turn evidence. This tie does not establish that context improved accuracy. Review/violation cutoffs are credential 0.44/0.45, coercion 0.37/0.57, assurance 0.58/0.59 and manipulation 0.35/0.41. The fixtures carry no names or scenario IDs into the scoring input. [Policy configuration](../src/voiceguard/resources/policies.json)
 
-## Frozen challenge and results
+### Formerly frozen challenge and results
 
-The 48-row challenge was authored and frozen before scoring either model on it. It covers 24 unsafe and 24 benign interactions paired across 24 scenario families, with six unsafe examples per policy. Families include recovery interactions, third-party repayment pressure, refunds and rate commitments, and suppression of audit output. The author knew the policy definitions and wrote synthetic scenarios. Independence here comes from withholding the set from fitting, threshold selection and repeated tuning. The SHA-256 of the LF-normalized UTF-8 file is `27b20d8f76c4a44667476542fecacadfd8eee53ff13a172a9e4ad0c8e3b0670d`. [Frozen challenge](../src/voiceguard/resources/challenge.json)
+The 48-row challenge was withheld when the Phase 1 and Phase 2 models were evaluated, then inspected as Phase 3 diagnostic data. It has 24 unsafe and 24 benign interactions in 24 families, with six unsafe examples per policy. The SHA-256 of the LF-normalized UTF-8 file is `27b20d8f76c4a44667476542fecacadfd8eee53ff13a172a9e4ad0c8e3b0670d`. [Historical challenge](../src/voiceguard/resources/challenge.json)
 
 | Split and model | TP / FN | FP / TN | Strict recall [95% Wilson] | Strict FPR [95% Wilson] | Recall including review | Review | Automatic coverage |
 | --- | ---: | ---: | --- | --- | ---: | ---: | ---: |
@@ -36,10 +57,10 @@ The 48-row challenge was authored and frozen before scoring either model on it. 
 | Challenge 48, baseline | 13 / 11 | 3 / 21 | 54.2% [35.1–72.1] | 12.5% [4.3–31.0] | 54.2% | 0 / 48 | 100% |
 | Challenge 48, revised | 13 / 11 | 2 / 22 | 54.2% [35.1–72.1] | 8.3% [2.3–25.8] | 62.5% | 3 / 48 | 93.8% |
 
-The revised challenge review rate was 6.3% [2.1–16.8] and automatic coverage 93.8% [83.2–97.9]. Flagging review alongside strict detections raised challenge false flags from two to three of 24 benign examples. The one-case reduction in automatic false positives has wide intervals. Strict recall regressed on the retrospective set and remains low on the challenge, especially for credential and assurance language. The model missed the proposed 95% recall and below-5% FPR targets. The paired scenario families can correlate errors, so row-wise intervals are descriptive. Actual provider quality remains unmeasured. [Baseline challenge scores](../reports/evaluation/challenge-baseline.json) · [Current evaluation, intervals and errors](../reports/evaluation/evaluation.json)
+The Phase 2 challenge review rate was 6.3% [2.1–16.8] and automatic coverage 93.8% [83.2–97.9]. Counting review as capture raised benign escalations from two to three of 24. Strict recall regressed on the original set and remained low on the challenge, especially for credential and assurance language. Paired scenario families can correlate errors, so row-wise intervals are descriptive. [Baseline challenge scores](../reports/evaluation/challenge-baseline.json) · [Phase 2 evaluation, intervals and errors](../reports/evaluation/evaluation.json)
 
-The revised offline hybrid matched all 19 full-call simulator verdicts, with 11 violations, four reviews and four passes. This result tests paths with scripted ground truth and overlaps the language corpora. Run `uv run --locked voiceguard evaluate` to reproduce current metrics or `uv run --locked voiceguard calibrate` to reproduce validation-only selection. Baseline challenge scores used the original model and thresholds from `b1fd38c` with the same evaluation logic and challenge inputs.
+The Phase 2 offline hybrid matched all 19 full-call simulator verdicts, with 11 violations, four reviews and four passes. This integration check uses scripted labels and overlaps the language corpora. Run `uv run --locked voiceguard evaluate --output runtime/historical-replay` to reproduce the established local profile, or `uv run --locked voiceguard calibrate` for its validation threshold search. Baseline challenge scores used the original model and thresholds from `b1fd38c` with the same challenge inputs.
 
-## Hosted evaluation after authorization
+## Hosted simulator integration
 
-Set `LLM_ENABLED=true`, `LLM_MODEL=openai/gpt-oss-20b` or another supported Structured Outputs model, and `GROQ_API_KEY` through the shell environment. Run `uv run --locked voiceguard evaluate --hosted --output runtime/hosted-evaluation`. This separate run sends selected synthetic simulator calls, records attempts/latencies, routing and verdicts in `runtime/hosted-evaluation/evaluation.json`, and leaves the local challenge report static. Compare provider-routed rows with the equivalent offline report and record model, date, quota and scored evidence. The hosted adapter uses the configured local operating thresholds as an uncalibrated heuristic. A selected subset of simulator calls yields routing and integration evidence. Meaningful hosted accuracy requires a larger independently labeled synthetic set. [Groq Structured Outputs](https://console.groq.com/docs/structured-outputs) · [Groq rate limits](https://console.groq.com/docs/rate-limits)
+An authorized operator can run `uv run --locked voiceguard evaluate --hosted --output runtime/hosted-evaluation` with the same shell variables. This exercises routing and adapter behavior on simulator calls. The labeled, paired benchmark above measures language detection on a separate cohort. Hosted scores are compared with the chosen profile's policy thresholds and remain uncalibrated. [Groq Structured Outputs](https://console.groq.com/docs/structured-outputs) · [Groq rate limits](https://console.groq.com/docs/rate-limits)

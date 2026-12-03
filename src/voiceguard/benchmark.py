@@ -135,6 +135,7 @@ def benchmark(
     database: Path | None = None,
     cache_size: int = 2048,
     transcript_mix: str = "repeated",
+    model_variant: str = "baseline",
 ) -> PerformanceMetrics:
     if mode not in {"sequential", "concurrent", "hybrid", "incremental", "live"}:
         raise ValueError("unknown benchmark mode")
@@ -145,7 +146,11 @@ def benchmark(
     begin = perf_counter_ns()
     if not 0 <= cache_size <= 8192:
         raise ValueError("model cache size must be between 0 and 8192")
-    model = LocalModel(policy, cache_size=cache_size) if mode in {"hybrid", "incremental", "live"} else None
+    model = (
+        LocalModel(policy, cache_size=cache_size, variant=model_variant)
+        if mode in {"hybrid", "incremental", "live"}
+        else None
+    )
     router = Router(HostedSettings()) if model else None
     model_init = milliseconds(begin)
     store = Store(database) if database is not None else None

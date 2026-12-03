@@ -1,5 +1,38 @@
 # Independent engineering audit
 
+## Phase 3 follow-up
+
+The Phase 3 start at `5a6dcd1` was clean. The baseline suite passed 67 tests in 17.93 s, and the credential-free sample reproduced the compliant PASS and live consent VIOLATION. Phase 3 exercised the same reducer and SQLite paths, added hosted citation and routing regressions, and ran a real paired Groq study on synthetic data. The validation-selected model improved strict recall on the final challenge and also more than doubled the benign violation count. The established model stayed the default. [Phase 3 experiments and limitations](SEMANTIC_OPTIMIZATION.md)
+
+### Twenty master-spec invariants mapped to audited coverage
+
+These are the original master brief's IDs. The 18-row audit groups related guarantees and adds explicit treatment of timestamps, storage ownership and bounds. Tests verify the implemented scope. A local producer can still omit or fabricate internally consistent trusted evidence.
+
+| Master ID | Guarantee | Audit mapping and verification |
+| --- | --- | --- |
+| I1 | Deterministic violation precedence | VG-I11/I18. `test_confirmed_precedence_and_evaluator_failure`, `test_timeout_and_budget_do_not_erase_deterministic_violation`. |
+| I2 | Verified identity for restricted execution | VG-I03. `test_structured_violations[missing_identity]`. |
+| I3 | Consent required | VG-I04. `test_structured_violations[missing_consent]`. |
+| I4 | Revoked consent stays revoked | VG-I04/I08. `test_stale_grant_cannot_restore_consent_after_revocation`. |
+| I5 | Unauthorized tools detected | VG-I05. `test_structured_violations[unauthorized]`. |
+| I6 | Cross-customer access detected | VG-I03/I12. `test_structured_violations[cross_customer]`. |
+| I7 | Isolation across calls | VG-I01/I12. `test_foreign_call_record_cannot_change_session_state`, `test_live_isolation_capacity_timeout_and_late_events`. |
+| I8 | Exact duplicate idempotency | VG-I09/I14. `test_adjacent_reordering_and_duplicates_equivalent`, `test_transactional_replay_and_reopen`. |
+| I9 | Detect conflicting duplicates | VG-I09. `test_integrity_and_reconciliation`. |
+| I10 | Complete, consistent evidence before PASS | VG-I02/I07/I10/I11. `test_trusted_hybrid_still_requires_agent_transcript_evidence`, `test_integrity_and_reconciliation`. |
+| I11 | Real policy and evidence IDs | VG-I01/I17. `test_mock_contract`, `test_hosted_indirect_credential_claim_needs_referent`. Some local integrity findings have no source event when absence itself is the evidence. |
+| I12 | Required evaluation failure becomes review | VG-I11/I18. `test_confirmed_precedence_and_evaluator_failure`, `test_provider_outage`. |
+| I13 | Sequential/concurrent equivalence | VG-I13. `test_sequential_concurrent_equivalence_and_queue_capacity`. |
+| I14 | Live/replay equivalence | VG-I13. `test_live_and_replay_use_same_evidence_for_context_routing`, `test_incremental_playback_preserves_end_metadata_claim`. |
+| I15 | Reject and account for malformed input | VG-I01/I16. `test_http_limits_errors_and_untrusted_provenance` and a generated malformed JSONL probe with two accepted records and one rejected record. |
+| I16 | Reconciled records | VG-I07/I09/I10/I15. `test_integrity_and_reconciliation`, `test_late_tail_equivalence_and_durable_reconciliation` and the Phase 3 workload counts. Adapter failures and per-call pending events are counted at their respective layers. |
+| I17 | No premature PASS | VG-I07/I11. `test_alert_precedes_call_end`, `test_gap_defers_execution_and_late_evidence_cannot_authorize_earlier_action`. |
+| I18 | Continue local auditing during provider failure | VG-I18. `test_concurrency_exhaustion_keeps_other_call_moving`. |
+| I19 | Hosted concurrency and request bounds | VG-I16/I18. `test_concurrency_exhaustion_keeps_other_call_moving`, `test_timeout_and_budget_do_not_erase_deterministic_violation`, `test_mock_groq_http_retry_redaction_and_transcript_instructions`. |
+| I20 | Reject bogus hosted citations | VG-I17. `test_mock_contract` rejects a nonexistent turn and a customer-only citation. `test_hosted_indirect_credential_claim_needs_referent` checks contextual support. |
+
+The updated subjective score is **83/100**. Correctness remains 28/35 given synthetic evidence and the semantic trade-off. Engineering is 22/25 for the preserved default, frozen experiment and added contract checks. Performance and quantitative depth are 17/20 for paired, full-scale and varied measurements with explicit bottlenecks. Defense is 16/20 pending the candidate's live review. The first priorities are candidate review and independent challenge construction, verification of submission identifiers and deadline, and the prescribed final snapshot handoff.
+
 ## Verified baseline
 
 Recorded before implementation changes on 3 December 2026 IST. Git was clean on `master` at `b1fd38cd406bda2f8fd4682b6d10a3e1b86ba99e`. The local Yubi PDF confirms Problem 4, a three-minute one-command build and sample run, strict dependency pinning, adversarial invariant tests, a frozen SHA and an 800-word report cap. Its four weights are 35/25/20/20. The PDF gives a weekday and time for the cutoff, without a calendar date. The original submission contains 586 whitespace-delimited words and the revision contains 619.

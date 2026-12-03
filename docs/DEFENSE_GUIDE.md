@@ -86,7 +86,7 @@ The following customer turn can alter interpretation. The history retains the ea
 
 ### 22. Why is the hosted provider selective?
 
-Some language requires broader context, while network latency, cost and privacy make all-event inference unsuitable. Routing reasons and budgets are reported.
+Targeting unresolved findings limits network latency and requests. A stable hash samples locally clear calls for missed violations. On the 24-case cohort the frozen route converted two already-reviewable unsafe cases into violations. Full hosting had fewer false positives than the contextual local profile, but the additive hybrid kept the local violations. [Paired routing evidence](SEMANTIC_OPTIMIZATION.md)
 
 ### 23. How do you detect fabricated LLM evidence?
 
@@ -102,7 +102,7 @@ Retry only eligible failures within budgets, then persist the reason and keep re
 
 ### 26. How do scopes prevent false comparisons between baselines?
 
-Measure language keyword and ML baselines on the same held-out text. Measure exact structured rules on cases where authorization and integrity have ground truth.
+Measure language keyword, local and hosted variants on the same cohort. Keep automatic violations, unsafe review referrals and unsafe passes distinct. Use per-policy counts to catch a case detected under the wrong policy. The 48-case challenge became diagnostic in Phase 3, and the new 64-case set was frozen before scoring. [Evaluation protocol](EVALUATION.md)
 
 ### 27. What do the false positives and false negatives imply?
 

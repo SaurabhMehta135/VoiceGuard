@@ -2,6 +2,34 @@
 
 At 100,000 calls/day, the mean rate is 1.157 calls/s. With 20 events/call that is about 2 million events/day or 23.15 events/s. A 10× peak multiplier implies 11.57 calls/s and 231.5 events/s. These rates are simulation assumptions. Ten times the daily volume and the same peak multiplier would imply 2,315 events/s at peak.
 
+## Phase 3 benchmarks
+
+Windows 11 build 26300, Ryzen 5 5600H, 12 logical CPUs, 15.4 GiB RAM, CPython 3.12.3, uv 0.13.7. The following single-run measurements use one worker, seed 37, 20 events/call, a 2,048-entry local cache and zero hosted requests. Repeated and varied replay have no persistence and skip provisional semantic scoring. Live runs use fresh SQLite WAL databases with provisional scoring and per-record commits.
+
+| Workload and profile | Calls / events | Seconds | Events/s | Call p95 / p99 ms | Alert commit p95 ms | Peak RSS MiB | Cache hits / lookups |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Small repeated, contextual | 120 / 2,400 | 0.50 | 4,799 | 16.45 / 23.03 | — | 128.5 | 812 / 932 |
+| Full repeated, contextual | 100,000 / 2,000,000 | 108.48 | 18,436 | 1.26 / 1.70 | — | 129.4 | 799,680 / 799,961 |
+| Varied replay, contextual | 1,000 / 20,000 | 23.33 | 857 | 29.70 / 35.98 | — | 129.9 | 0 / 7,971 |
+| Varied live SQLite, contextual | 250 / 5,000 | 14.68 | 341 | 82.35 / 91.88 | 4.74 | 132.2 | 378 / 3,950 |
+| Varied live SQLite, established | 250 / 5,000 | 10.69 | 468 | 54.65 / 64.72 | 2.49 | 131.3 | 381 / 3,950 |
+
+Every run reconciled processed events with received events and had zero errors, rejects or pending events. Contextual varied replay disagreed with 194 inherited simulator labels. On varied live the contextual and established profiles disagreed with 58 and five scripted labels, respectively. These changes concern empirical semantic verdicts under added textual variation. They help explain why the experimental model was withheld from default use. The live timer includes SQLite commit for 190 contextual and 101 established alerts. The full contextual replay is slower than the historical repeated replay at 97.88 s and its 99.96% prediction-cache hit rate limits generalization. The historical live result was 397 events/s with 3.12 ms p95 alert commit. One-worker runs reached one outstanding item, their configured queue limit; separate invariant tests exercise bounded concurrent scheduling. [Benchmark artifacts](../reports/performance/)
+
+The candidate was temporarily the default during these measurements. The commands below select the same model and policy explicitly on the final source. Use fresh database paths when repeating.
+
+```sh
+uv run --locked voiceguard --semantic-profile contextual benchmark --calls 120 --mode hybrid --output reports/performance/phase3-120-repeated
+uv run --locked voiceguard --semantic-profile contextual benchmark --calls 100000 --mode hybrid --output reports/performance/phase3-100000-hybrid
+uv run --locked voiceguard --semantic-profile contextual benchmark --calls 1000 --mode hybrid --transcript-mix varied --output reports/performance/phase3-1000-varied
+uv run --locked voiceguard --semantic-profile contextual benchmark --calls 250 --mode live --prevalence 0.25 --transcript-mix varied --database runtime/phase3-live-varied-250.db --output reports/performance/phase3-250-live-varied
+uv run --locked voiceguard benchmark --calls 250 --mode live --prevalence 0.25 --transcript-mix varied --database runtime/phase3-default-live-varied-250.db --output reports/performance/phase3-default-250-live-varied
+```
+
+For the 24 hosted final cases, network and adapter latency reached 0.93 s p50 and 1.45 s p95. The 24 responses used 26,313 reported tokens in total. At the illustrative 100,000 calls/day workload, routing 5% would require 5,000 calls/day before adding uncertainty referrals or retries. The documented Groq free-tier example for this model is 1,000 requests/day and 8,000 tokens/minute, with organization-specific limits. A quota-sized deployment also needs to account for bounded finalization concurrency and reviewer capacity. Deterministic live alerts do not wait for these requests. [Paired hosted study](SEMANTIC_OPTIMIZATION.md) · [Groq rate limits](https://console.groq.com/docs/rate-limits)
+
+The fresh local snapshot, with a new virtual environment and uv cache disabled, installed and ran the default sample in 54.57 s. Running the final source in the existing environment took 8.19 s. Both runs used no provider credential and produced a compliant PASS and a consent VIOLATION during the unsafe call. Lock verification and an offline wheel and sdist build passed. Docker figures below are historical. Cold execution time depends on package and image availability. [Phase 3 reproduction evidence](../reports/performance/phase3-reproducibility.json)
+
 ## Independent audit runs
 
 Windows 11 build 26300, Ryzen 5 5600H, 12 logical CPUs, 15.4 GiB RAM, CPython 3.12.3 and uv 0.13.7. Each command used the lockfile, one worker, seed 37, 20 events/call and zero hosted requests. Observed results are single-run workstation measurements.
