@@ -7,11 +7,11 @@ import random
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from statistics import quantiles
 from threading import Event, Thread
 from time import perf_counter_ns
 from uuid import uuid4
 
-import numpy as np
 import psutil
 
 from .config import HostedSettings
@@ -98,11 +98,10 @@ def milliseconds(start, end=None):
 
 
 def percentiles(values):
-    return (
-        dict(zip(("p50", "p95", "p99"), map(float, np.percentile(values, (50, 95, 99))), strict=True))
-        if values
-        else {}
-    )
+    if not values:
+        return {}
+    cuts = quantiles(values, n=100, method="inclusive") if len(values) > 1 else [values[0]] * 99
+    return {f"p{percentile}": cuts[percentile - 1] for percentile in (50, 95, 99)}
 
 
 @dataclass(frozen=True)
@@ -307,9 +306,7 @@ def benchmark(
         "logical_cores": os.cpu_count(),
         "ram_mib": psutil.virtual_memory().total / 2**20,
         "python": platform.python_version(),
-        "dependencies": {
-            pkg: importlib.metadata.version(pkg) for pkg in ("numpy", "scikit-learn", "psutil", "pydantic")
-        },
+        "dependencies": {pkg: importlib.metadata.version(pkg) for pkg in ("psutil", "pydantic")},
         "mode": mode,
         "workers": workers,
         "queue_capacity": queue,

@@ -17,7 +17,7 @@ from .engine import digest
 from .nli import HYPOTHESES, LABELS, MAX_TOKENS, MODELS, CpuNli, windows
 from .phase3 import file_digest, load_split, paired_changes, read_json, summarize, write_json
 from .phase3_data import envelope
-from .phase4 import CandidateCase, frozen_profiles, prediction, replay, semantic_policy_ids
+from .phase4 import CandidateCase, frozen_profiles, local_profiles, prediction, replay, semantic_policy_ids
 from .privacy import normalize
 from .schemas import Decision
 from .semantic import RESOURCES, LocalModel, cues, examples
@@ -206,7 +206,7 @@ def measure(
     include_scores=False,
 ):
     cases, labels = load_cases(cases_path, labels_path)
-    _, profiles = frozen_profiles()
+    profiles = local_profiles()
     policy = profiles["baseline"][0]
     policies = semantic_policy_ids(policy)
     hypotheses = hypotheses_for(policy)
@@ -393,6 +393,7 @@ def main():
         for path, checksum in freeze["sha256"].items():
             if file_digest(Path(path)) != checksum:
                 raise ValueError(f"Frozen Phase 5 source or dataset differs: {path}")
+        frozen_profiles()
         config = freeze["configuration"]
         measure(
             DATA / "phase5-final.json",

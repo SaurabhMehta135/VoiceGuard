@@ -43,15 +43,21 @@ class OfflineProvider:
         raise AssertionError("Offline replay has no provider access")
 
 
+def local_profiles():
+    policy = Catalogue.load()
+    return {
+        variant: (catalogue, LocalModel(catalogue, variant=variant))
+        for variant, catalogue in (("baseline", policy), ("contextual", contextual_catalogue(policy)))
+    }
+
+
 def frozen_profiles():
     freeze = read_json(FREEZE)
     for path, expected in freeze["source_sha256"].items():
         if file_digest(Path(path)) != expected:
             raise ValueError(f"Frozen source has changed: {path}")
-    policy = Catalogue.load()
-    profiles = {}
-    for variant, catalogue in (("baseline", policy), ("contextual", contextual_catalogue(policy))):
-        model = LocalModel(catalogue, variant=variant)
+    profiles = local_profiles()
+    for variant, (catalogue, model) in profiles.items():
         cutoffs = {
             p.policy_id: [p.review_threshold, p.violation_threshold]
             for p in catalogue.policies.values()
@@ -60,7 +66,6 @@ def frozen_profiles():
         actual = {"model": model.model_id, "policy_digest": catalogue.digest, "cutoffs": cutoffs}
         if freeze["profiles"][variant] != actual:
             raise ValueError(f"Frozen semantic profile has changed: {variant}")
-        profiles[variant] = catalogue, model
     return freeze, profiles
 
 

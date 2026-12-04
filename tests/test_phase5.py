@@ -143,7 +143,8 @@ def test_failed_required_context_preserves_deterministic_findings_and_history():
 def test_default_cli_import_does_not_load_transformer_dependencies():
     code = (
         "import sys; import voiceguard.cli; "
-        "assert not {'onnxruntime', 'tokenizers', 'voiceguard.nli'} & sys.modules.keys()"
+        "assert not {'numpy', 'scipy', 'sklearn', 'onnxruntime', 'tokenizers', 'voiceguard.nli'} "
+        "& sys.modules.keys()"
     )
     subprocess.run([sys.executable, "-c", code], check=True, timeout=20)
 

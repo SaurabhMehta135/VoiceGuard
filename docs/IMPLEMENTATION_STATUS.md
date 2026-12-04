@@ -1,5 +1,29 @@
 # Implementation status
 
+## Build optimization, 5 December 2026 IST
+
+The documented one-command run finished in 24.59 s and 28.76 s with empty Python package caches, including required acquisition and the sample. The runtime uses validated exports of the established classifiers, while NumPy, SciPy and scikit-learn remain pinned for training and reference checks. The Docker build installs a hash-verified runtime lock export from the pinned Python image. All 124 mandatory tests passed. [Build verification](BUILD_OPTIMIZATION.md) · [Current compliance matrix](SUBMISSION_COMPLIANCE.md)
+
+## Historical submission audit, 4 December 2026 IST
+
+The final audit read all four original assessment pages. Clean-source verification passed 115 tests with one optional real-model skip, Ruff, JavaScript syntax, both offline lock checks, wheel/sdist build and installed-wheel execution. Browser verification confirmed all five documented scenarios, two exact historical runs sharing a call ID, report provenance and error states. New synthetic envelopes and streams verified deterministic ingestion and trust handling. Independent human-authored semantic evaluation was deferred. [Compliance matrix](SUBMISSION_COMPLIANCE.md) · [Browser evidence](../reports/evaluation/submission-dashboard.json)
+
+The original snapshot ran the one-command sample in 20.69 s with a fresh environment and cached wheels, and Docker build and run in 17.65 s with cached dependencies. Local and Docker dependency-download runs exceeded 180 s at 465.47 s and 497.25 s. The roll identifier, GitHub URL, review access, calendar deadline and SHA convention await candidate confirmation. [Original timing evidence](../reports/performance/submission-reproducibility.json)
+
+## Phase 7, 4 December 2026 IST
+
+The independent candidate evaluation is ready for human-authored synthetic cases. Phase 7 reuses the frozen Phase 6 runner for established TF-IDF, contextual TF-IDF and the optional hosted-primary comparison. The two empty templates and the freeze record are in `data/evaluation/`. The candidate files are Git-ignored in `runtime/`. The existing `"ambiguous"` label has a separate review outcome count. [Candidate guide](EVALUATION.md#phase-7-candidate-guide) · [Freeze record](../data/evaluation/phase7-freeze.json)
+
+Candidate CLI verification used three existing historical fixtures. Both offline profiles completed before the runner read labels. A mocked hosted run verified the same ordering, all four hosted projections, one successful response and an HTTP 429 stop with zero retries. Candidate results await the two completed files. Real hosted requests in Phase 7 totaled zero.
+
+| Command | Observed result |
+| --- | --- |
+| `uv run --locked pytest` | 115 passed, one optional NLI test skipped, one existing Starlette/AnyIO deprecation warning, 25.26 s. |
+| `uv run --locked ruff check .` | Passed. |
+| `uv run --locked voiceguard sample` | Offline replay PASS and live VIOLATION at sequence 8. Engine time 6.74 s. The included 120-call replay processed 2,400 events at 409.80 calls/s and 8.84 ms p95 end-to-end latency, with zero processing errors. |
+
+Checks ran on Windows 11 build 26300 with a Ryzen 5 5600H (6 cores, 12 logical processors), 15.4 GiB RAM, Python 3.12.3 and uv 0.13.7. The sample ran from `runtime/phase7-verification` in the existing locked environment. Its JSON and CSV measurements are in `runtime/phase7-verification/runtime/sample/`.
+
 ## Phase 6, 4 December 2026 IST
 
 Hosted-primary is available as an experimental profile for trusted synthetic calls. It reconciles semantic concerns under an affirmative-evidence policy and preserves live and deterministic evidence. The baseline remains credential-free. The actual Groq smoke used four requests with three validated responses and one evidence rejection. The frozen independent comparison awaits candidate files. The 84-case retrospective run reproduced both offline profiles.
@@ -72,7 +96,7 @@ Any further live Groq study requires candidate authorization and a request budge
 
 ## Before submission
 
-The PDF specifies Sunday at 5:00 PM IST. Confirm the intended calendar date, roll number, reviewer repository access and report hash convention with the coordinator. Storing the exact SHA of a commit inside the file that contributes to that same commit is self-referential. Use the coordinator's convention in the file and submit the actual frozen SHA separately. The Phase 4 edits are uncommitted and unpublished.
+The PDF specifies Sunday at 5:00 p.m. IST. Confirm the intended calendar date, roll number, reviewer repository access and report hash convention with the coordinator. The final audit records the verified prerequisites and the freeze and handoff sequence. [Candidate handoff](SUBMISSION_COMPLIANCE.md#candidate-handoff)
 
 ```sh
 git status --short

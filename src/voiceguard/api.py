@@ -245,6 +245,7 @@ def create_app(settings: Settings, policy, risk, route: Router) -> FastAPI:
     def experiments():
         root = Path("reports")
         evaluation = None
+        retrospective = None
         performance = []
         try:
             report = json.loads((root / "evaluation/evaluation.json").read_text(encoding="utf-8"))
@@ -254,6 +255,16 @@ def create_app(settings: Settings, policy, risk, route: Router) -> FastAPI:
                 "local": language["local"]["overall"],
                 "deferred": language["review_count"],
                 "misses": language["category_misses"],
+            }
+        except (OSError, ValueError, KeyError):
+            pass
+        try:
+            report = json.loads((root / "evaluation/phase6-retrospective.json").read_text(encoding="utf-8"))
+            cohort, comparisons = report["cohort_counts"], report["comparisons"]
+            retrospective = {
+                "ambiguous": cohort["ambiguous"],
+                "baseline": comparisons["baseline"]["strict"],
+                "contextual": comparisons["contextual"]["strict"],
             }
         except (OSError, ValueError, KeyError):
             pass
@@ -278,7 +289,7 @@ def create_app(settings: Settings, policy, risk, route: Router) -> FastAPI:
                 )
             except (OSError, ValueError, KeyError):
                 continue
-        return {"evaluation": evaluation, "performance": performance}
+        return {"evaluation": evaluation, "retrospective": retrospective, "performance": performance}
 
     @app.get("/v1/policies")
     def policies():

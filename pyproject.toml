@@ -7,16 +7,16 @@ dependencies = [
     "anyio==4.16.0",
     "fastapi==0.115.12",
     "httpx==0.28.1",
-    "numpy==2.2.6",
     "psutil==7.0.0",
     "pydantic==2.11.7",
-    "scikit-learn==1.6.1",
     "starlette==0.46.2",
     "uvicorn==0.34.3",
 ]
 
 [dependency-groups]
+training = ["numpy==2.2.6", "scikit-learn==1.6.1"]
 dev = [
+    { include-group = "training" },
     "hypothesis==6.131.27",
     "pytest==8.4.0",
     "pytest-cov==6.2.1",

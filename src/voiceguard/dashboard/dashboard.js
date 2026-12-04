@@ -54,7 +54,8 @@ async function detail(id, run) {
     el("detail-status").replaceChildren(node("strong", id + " "), pill(audit.decision), node("span",
       " · " + audit.lifecycle + " · Identity " + (audit.identity_verified ? "verified" : "unverified")
       + " · Consent " + (audit.consent_scopes.join(", ") || "none")
-      + " · Semantic evaluation " + label(audit.evaluation_status)));
+      + " · Hosted review " + label(audit.evaluation_status)));
+    if (run) el("detail-status").append(node("small", " · Audit run " + run));
     el("events").replaceChildren(...events.map(event => {
       const item = node("li");
       item.append(node("strong", event.sequence_number + " · " + label(event.event_type)));
@@ -167,13 +168,22 @@ function reportTable(headers, rows) {
   return table;
 }
 const percent = value => value == null ? "—" : (100 * value).toFixed(1) + "%";
-fetchJSON("/v1/reports/experiments").then(({evaluation, performance}) => {
+fetchJSON("/v1/reports/experiments").then(({evaluation, retrospective, performance}) => {
   const summary = el("evaluation");
+  const headers = ["Detector", "Examples", "Recall", "False-positive rate", "F1"];
+  const scores = ([name, row]) => [name, row.n, percent(row.recall), percent(row.fpr), percent(row.f1)];
+  summary.replaceChildren();
+  if (retrospective) summary.append(
+    node("h3", "Phase 6 retrospective synthetic comparison"),
+    reportTable(headers, [["Established offline", retrospective.baseline],
+      ["Contextual offline (optional)", retrospective.contextual]].map(scores)),
+    node("p", "Strict flags on AI-assisted cases. " + retrospective.ambiguous
+      + " ambiguous cases are outside the binary metrics. Independent human-authored evaluation was deferred.")
+  );
   if (evaluation) {
-    summary.replaceChildren(
-      reportTable(["Detector", "Examples", "Recall", "False-positive rate", "F1"],
-        [["Keywords", evaluation.keyword], ["Local model", evaluation.local]].map(([name, row]) =>
-          [name, row.n, percent(row.recall), percent(row.fpr), percent(row.f1)])),
+    summary.append(
+      node("h3", "Historical held-out evaluation"),
+      reportTable(headers, [["Keywords", evaluation.keyword], ["Historical local model", evaluation.local]].map(scores)),
       node("p", evaluation.deferred + " held-out cases deferred for review.")
     );
     const missed = node("ul");
@@ -183,9 +193,10 @@ fetchJSON("/v1/reports/experiments").then(({evaluation, performance}) => {
       return row;
     }));
     summary.append(missed);
-  } else summary.replaceChildren(node("p", "Run the evaluation command to generate this report."));
+  }
+  if (!retrospective && !evaluation) summary.append(node("p", "No bundled evaluation reports found. Start the server from the repository root."));
   el("performance").replaceChildren(performance.length ?
-    reportTable(["Run", "Calls", "Events/s", "p95 (ms)", "Peak RSS (MiB)"], performance.map(row =>
+    reportTable(["Run", "Calls", "Events/s", "p95 end-to-end (ms)", "Peak RSS (MiB)"], performance.map(row =>
       [label(row.name.replaceAll("-", "_")), row.calls.toLocaleString(), Math.round(row.events_per_second).toLocaleString(),
       row.p95_ms.toFixed(2), row.peak_rss_mib.toFixed(1)])) : node("p", "No benchmark reports found."));
 }).catch(() => {

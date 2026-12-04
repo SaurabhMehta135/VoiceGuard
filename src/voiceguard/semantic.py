@@ -3,16 +3,11 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import FeatureUnion, make_pipeline
-from sklearn.preprocessing import FunctionTransformer
-
 from .engine import digest
 from .policy import Catalogue
 from .privacy import normalize, redact
 from .schemas import CallEvent, EventType, SemanticEvaluationResult
+from .semantic_inference import load_parameters
 
 RESOURCES = Path(__file__).with_name("resources")
 CONTEXTUAL_THRESHOLDS = {
@@ -114,69 +109,34 @@ def contextual_catalogue(catalogue: Catalogue) -> Catalogue:
     return Catalogue(catalogue.config.model_copy(update={"policies": tuple(policies)}))
 
 
+def training_examples(variant: str):
+    training = examples("training")
+    if variant != "baseline":
+        training += json.loads((RESOURCES / "phase3_training.json").read_text(encoding="utf-8"))
+    return training
+
+
+def model_profile(variant, training, predicates):
+    profile = [training, list(predicates)]
+    if variant == "contextual":
+        profile.append(CUE_PATTERNS)
+    return digest(json.dumps(profile, ensure_ascii=False))
+
+
 class LocalModel:
     def __init__(self, policy: Catalogue, *, cache_size: int = 2048, variant: str = "baseline"):
         if variant not in {"baseline", "augmented", "contextual"}:
             raise ValueError("unknown semantic model variant")
         self.variant = variant
         self.policies = tuple(p for p in policy.config.policies if p.evaluator == "semantic")
-        training = examples("training")
-        if variant != "baseline":
-            training += json.loads((RESOURCES / "phase3_training.json").read_text(encoding="utf-8"))
-        labels = [item["category"] for item in training]
-        self.features = FeatureUnion(
-            [
-                (
-                    "word",
-                    make_pipeline(
-                        FunctionTransformer(agent_text),
-                        TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True),
-                    ),
-                ),
-                (
-                    "char",
-                    make_pipeline(
-                        FunctionTransformer(agent_text),
-                        TfidfVectorizer(analyzer="char", ngram_range=(3, 5), min_df=2, sublinear_tf=True),
-                    ),
-                ),
-                (
-                    "context",
-                    make_pipeline(
-                        FunctionTransformer(customer_text),
-                        TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True),
-                    ),
-                ),
-            ],
-            transformer_weights={"context": 0.5},
-        )
-        if variant == "contextual":
-            self.features.transformer_list.append(
-                (
-                    "cues",
-                    make_pipeline(FunctionTransformer(cue_features), TfidfVectorizer(sublinear_tf=True)),
-                )
-            )
-            self.features.transformer_weights["cues"] = 0.65
-        matrix = self.features.fit_transform(
-            [self._feature(item["agent"], item["previous"], item.get("following", "")) for item in training]
-        )
-        self.models = tuple(
-            LogisticRegression(C=7, class_weight="balanced", random_state=37, solver="liblinear").fit(
-                matrix,
-                np.asarray([label == p.predicate for label in labels], dtype=np.int8),
-            )
-            for p in self.policies
-        )
+        training = training_examples(variant)
+        predicates = tuple(p.predicate for p in self.policies)
+        self._parameters = load_parameters(RESOURCES, variant)
+        if self._parameters.profile != model_profile(variant, training, self._parameters.predicates):
+            raise ValueError("Semantic parameters do not match the bundled training profile")
+        self._columns = tuple(self._parameters.predicates.index(predicate) for predicate in predicates)
         prefix = "tfidf-lr-2" if variant == "baseline" else f"tfidf-lr-3-{variant}"
-        profile = [training, [p.predicate for p in self.policies]]
-        if variant == "contextual":
-            profile.append(CUE_PATTERNS)
-        self.model_id = prefix + "-" + digest(json.dumps(profile, ensure_ascii=False))[:12]
-        self._coefficients = (
-            np.stack([model.coef_[0] for model in self.models], axis=1) if self.models else None
-        )
-        self._intercepts = np.asarray([model.intercept_[0] for model in self.models])
+        self.model_id = prefix + "-" + model_profile(variant, training, predicates)[:12]
         self._cached = lru_cache(maxsize=cache_size)(self._predict)
 
     @staticmethod
@@ -184,11 +144,13 @@ class LocalModel:
         return (redact(agent).casefold(), redact(previous).casefold(), redact(following).casefold())
 
     def _predict(self, value: tuple[str, str, str]) -> tuple[float, ...]:
-        if self._coefficients is None:
+        if not self._columns:
             return ()
-        matrix = self.features.transform([value])
-        logits = (matrix @ self._coefficients)[0] + self._intercepts
-        return tuple((1 / (1 + np.exp(-logits))).tolist())
+        agent, _, _ = value
+        contexts = [agent, agent, customer_text([value])[0]]
+        if self.variant == "contextual":
+            contexts.append(cue_features([value])[0])
+        return self._parameters.scores(contexts, self._columns)
 
     def scores(self, agent: str, previous: str = "", following: str = "") -> tuple[float, ...]:
         return self._cached(self._feature(agent, previous, following))

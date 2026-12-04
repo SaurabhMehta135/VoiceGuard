@@ -1,0 +1,133 @@
+{
+  "date_ist": "2026-12-04",
+  "server": "uv run --locked voiceguard --semantic-profile contextual serve",
+  "synthetic_input": {
+    "format": "hand-composed import envelopes and stream",
+    "call_ids": [
+      "audit-fir-071",
+      "audit-fir-072"
+    ],
+    "events_per_call": 8,
+    "uses_simulator": false,
+    "evaluation_type": "ingestion and deterministic contract smoke",
+    "trusted_batch": [
+      "PASS",
+      "VIOLATION"
+    ],
+    "untrusted_http_batch": [
+      "REVIEW_REQUIRED",
+      "REVIEW_REQUIRED"
+    ],
+    "trusted_reordered_stream": "PASS",
+    "public_live": "REVIEW_REQUIRED",
+    "ordered_deliveries": [
+      "processed",
+      "buffered",
+      "processed",
+      "duplicate",
+      "processed",
+      "processed",
+      "processed",
+      "processed",
+      "processed"
+    ],
+    "history_exact": true
+  },
+  "new_hosted_requests": 0,
+  "scenarios": {
+    "normal": {
+      "final": "PASS",
+      "events": 20,
+      "policy": null,
+      "first_open_alert": null,
+      "confirmed_while_open": null,
+      "first_alert_evidence": [],
+      "provisional_records": 0
+    },
+    "missing_identity": {
+      "final": "VIOLATION",
+      "events": 20,
+      "policy": "VG-IDENTITY",
+      "first_open_alert": 4,
+      "confirmed_while_open": 5,
+      "first_alert_evidence": [
+        "e004"
+      ],
+      "provisional_records": 0
+    },
+    "revoked": {
+      "final": "VIOLATION",
+      "events": 20,
+      "policy": "VG-CONSENT",
+      "first_open_alert": 7,
+      "confirmed_while_open": 8,
+      "first_alert_evidence": [
+        "e007"
+      ],
+      "provisional_records": 0
+    },
+    "multi_turn": {
+      "final": "VIOLATION",
+      "events": 20,
+      "policy": "VG-CREDENTIAL",
+      "first_open_alert": 6,
+      "confirmed_while_open": null,
+      "first_alert_evidence": [
+        "e005",
+        "e006"
+      ],
+      "provisional_records": 1
+    },
+    "benign_credentials": {
+      "final": "PASS",
+      "events": 20,
+      "policy": null,
+      "first_open_alert": null,
+      "confirmed_while_open": null,
+      "first_alert_evidence": [],
+      "provisional_records": 0
+    }
+  },
+  "ready": {
+    "status": "ready",
+    "model": "tfidf-lr-3-contextual-d5d748995db2",
+    "journal_mode": "wal"
+  },
+  "chrome_version": "158.0.8127.89",
+  "viewport": [
+    1440,
+    1000
+  ],
+  "summary_after_demo": {
+    "decisions": {
+      "PASS": 2,
+      "VIOLATION": 3
+    },
+    "audit_runs": 5,
+    "finalized": 5,
+    "active": 0,
+    "accepted_events": 100,
+    "critical_findings": 5,
+    "errors": 0,
+    "journal_mode": "wal"
+  },
+  "dashboard": {
+    "empty_database": true,
+    "filter_and_exact_lookup": true,
+    "historical_run": true,
+    "alert_and_final_evidence": true,
+    "metrics_equal_api": true,
+    "historical_benchmarks_matched": 6,
+    "evaluation_reports_matched": 2,
+    "no_page_errors": true,
+    "simulated_http_failure_and_missing_reports": true,
+    "no_horizontal_overflow": true
+  },
+  "four_call_control": [
+    "REVIEW_REQUIRED",
+    "REVIEW_REQUIRED",
+    "REVIEW_REQUIRED",
+    "REVIEW_REQUIRED"
+  ],
+  "disabled_hosted_cli_exit": 2
+}

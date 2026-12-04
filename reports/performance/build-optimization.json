@@ -1,0 +1,1480 @@
+{
+  "date_ist": "2026-12-05",
+  "target_seconds_exclusive": 180,
+  "preferred_seconds_exclusive": 120,
+  "git_base": "a3ae3599fa82cee7eaec4f52f42bf6d0d83212ca",
+  "source_hash_method": "SHA-256 over relative POSIX path, NUL, exact file bytes, NUL in case-sensitive path order. Execution inputs are src files (excluding __pycache__), pyproject.toml, uv.lock, experiment pins, Makefile, Dockerfile, .dockerignore, compose.yaml and requirements-runtime.txt when present. Local hash uses src, pyproject.toml and uv.lock only.",
+  "snapshots": {
+    "before": {
+      "execution_input_sha256": "ee7bc9fe27d59d6c42a6fac03834ad10b049aaeddbc35b7c831e83acc85f76a8",
+      "local_command_input_sha256": "d385469920e9f662a56468e121095d58b9e0599515f1864df692517d271286af",
+      "execution_input_file_count": 42,
+      "execution_input_bytes": 465417
+    },
+    "after": {
+      "execution_input_sha256": "da2580e69f9ea767b9015038361ee6fb90cd38750d945ddfbe77eb2730ce49f6",
+      "local_command_input_sha256": "26f365a2a5c914568b1c052e57fbad73592c7295e47644a2016d5f84aee90fc1",
+      "execution_input_file_count": 47,
+      "execution_input_bytes": 3284272
+    },
+    "final": {
+      "execution_input_sha256": "f9efa9e7e7dfd75ca3d03bbb583ce65fcf57756d35ef995cbd0e0e0ae7f45a63",
+      "local_command_input_sha256": "e01fcde73426d5d698248d6d325afca8d8c8f57c4e11ab0b04e4dbf51612a619",
+      "execution_input_file_count": 47,
+      "execution_input_bytes": 3284396
+    },
+    "release": {
+      "execution_input_sha256": "7f6ed78f3fa273ab25b3ed0e3617668d0661a08b351e379ee83b5f2da853e9ce",
+      "local_command_input_sha256": "e01fcde73426d5d698248d6d325afca8d8c8f57c4e11ab0b04e4dbf51612a619",
+      "execution_input_file_count": 48,
+      "execution_input_bytes": 3289027
+    }
+  },
+  "machine": {
+    "os": "Windows 11 Home Single Language build 26300",
+    "physical_cores": 6,
+    "logical_cores": 12,
+    "cpu": "AMD Ryzen 5 5600H",
+    "visible_ram_mib": 15773.375,
+    "python_windows": "3.12.3",
+    "uv_windows": "0.13.7",
+    "docker_desktop": "4.101.0",
+    "docker_engine": "29.10.1",
+    "docker_compose": "5.8.1",
+    "docker_vm_bytes": 8011923456,
+    "docker_vm_logical_cpus": 12,
+    "docker_platform": "linux/amd64",
+    "buildkit": "0.35.1 on default builder",
+    "python_image": "python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c",
+    "pip_in_python_image": "25.0.1",
+    "wifi_negotiated_link_mbps": 72.2
+  },
+  "boundaries": {
+    "historical_report": "submission-reproducibility.json",
+    "source_checkout_timed": false,
+    "platform_tool_installation_timed": false,
+    "dependency_acquisition_timed_in_cold_runs": true,
+    "organizer_environment_verified": false,
+    "registry_byte_estimate": "Lock wheel payload, excluding protocol overhead and local Hatch build requirements."
+  },
+  "wheel_size_by_platform": {
+    "before": {
+      "windows_amd64_cp312": {
+        "runtime_wheel_bytes": 64340719,
+        "wheels": {
+          "cloudpickle": {
+            "version": "3.1.3",
+            "filename": "cloudpickle-3.1.3-py3-none-any.whl",
+            "bytes": 22399,
+            "sha256": "1654f4f18e416447210a63c5c25a135d65a292156aa5fa519dfa4baf7726dddb"
+          },
+          "joblib": {
+            "version": "1.6.0",
+            "filename": "joblib-1.6.0-py3-none-any.whl",
+            "bytes": 306115,
+            "sha256": "3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba"
+          },
+          "numpy": {
+            "version": "2.2.6",
+            "filename": "numpy-2.2.6-cp312-cp312-win_amd64.whl",
+            "bytes": 12614190,
+            "sha256": "c1f9540be57940698ed329904db803cf7a402f3fc200bfe599334c9bd84a40b2"
+          },
+          "pydantic-core": {
+            "version": "2.33.2",
+            "filename": "pydantic_core-2.33.2-cp312-cp312-win_amd64.whl",
+            "bytes": 1955866,
+            "sha256": "f941635f2a3d96b2973e867144fde513665c87f13fe0e193c158ac51bfaaa7b2"
+          },
+          "scikit-learn": {
+            "version": "1.6.1",
+            "filename": "scikit_learn-1.6.1-cp312-cp312-win_amd64.whl",
+            "bytes": 11110613,
+            "sha256": "70b1d7e85b1c96383f872a519b3375f92f14731e279a7b4c6cfd650cf5dffc52"
+          },
+          "scipy": {
+            "version": "1.18.1",
+            "filename": "scipy-1.18.1-cp312-cp312-win_amd64.whl",
+            "bytes": 36658278,
+            "sha256": "5e4d44984abc0020154ea81b247adeddcc3ac5527b975ff798bd1ba0adc513c2"
+          },
+          "threadpoolctl": {
+            "version": "3.8.0",
+            "filename": "threadpoolctl-3.8.0-py3-none-any.whl",
+            "bytes": 32091,
+            "sha256": "f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da"
+          }
+        }
+      },
+      "linux_amd64_cp312_glibc_2_36": {
+        "runtime_wheel_bytes": 69056418,
+        "wheels": {
+          "cloudpickle": {
+            "version": "3.1.3",
+            "filename": "cloudpickle-3.1.3-py3-none-any.whl",
+            "bytes": 22399,
+            "sha256": "1654f4f18e416447210a63c5c25a135d65a292156aa5fa519dfa4baf7726dddb"
+          },
+          "joblib": {
+            "version": "1.6.0",
+            "filename": "joblib-1.6.0-py3-none-any.whl",
+            "bytes": 306115,
+            "sha256": "3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba"
+          },
+          "numpy": {
+            "version": "2.2.6",
+            "filename": "numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+            "bytes": 16527618,
+            "sha256": "fd83c01228a688733f1ded5201c678f0c53ecc1006ffbc404db9f7a899ac6249"
+          },
+          "pydantic-core": {
+            "version": "2.33.2",
+            "filename": "pydantic_core-2.33.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+            "bytes": 2002028,
+            "sha256": "8f57a69461af2a5fa6e6bbd7a5f60d3b7e6cebb687f55106933188e79ad155c1"
+          },
+          "scikit-learn": {
+            "version": "1.6.1",
+            "filename": "scikit_learn-1.6.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+            "bytes": 13147700,
+            "sha256": "2e69fab4ebfc9c9b580a7a80111b43d214ab06250f8a7ef590a4edf72464dd86"
+          },
+          "scipy": {
+            "version": "1.18.1",
+            "filename": "scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+            "bytes": 35344199,
+            "sha256": "f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218"
+          },
+          "threadpoolctl": {
+            "version": "3.8.0",
+            "filename": "threadpoolctl-3.8.0-py3-none-any.whl",
+            "bytes": 32091,
+            "sha256": "f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da"
+          }
+        }
+      }
+    },
+    "release": {
+      "windows_amd64_cp312": {
+        "runtime_wheel_bytes": 3597033,
+        "wheels": {
+          "annotated-types": {
+            "version": "0.8.0",
+            "filename": "annotated_types-0.8.0-py3-none-any.whl",
+            "bytes": 13427,
+            "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+          },
+          "anyio": {
+            "version": "4.16.0",
+            "filename": "anyio-4.16.0-py3-none-any.whl",
+            "bytes": 134521,
+            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026"
+          },
+          "certifi": {
+            "version": "2026.11.20",
+            "filename": "certifi-2026.11.20-py3-none-any.whl",
+            "bytes": 127913,
+            "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
+          },
+          "click": {
+            "version": "8.5.1",
+            "filename": "click-8.5.1-py3-none-any.whl",
+            "bytes": 126163,
+            "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37"
+          },
+          "fastapi": {
+            "version": "0.115.12",
+            "filename": "fastapi-0.115.12-py3-none-any.whl",
+            "bytes": 95164,
+            "sha256": "e94613d6c05e27be7ffebdd6ea5f388112e5e430c8f7d6494a9d1d88d43e814d"
+          },
+          "h11": {
+            "version": "0.16.0",
+            "filename": "h11-0.16.0-py3-none-any.whl",
+            "bytes": 37515,
+            "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
+          },
+          "httpcore": {
+            "version": "1.0.9",
+            "filename": "httpcore-1.0.9-py3-none-any.whl",
+            "bytes": 78784,
+            "sha256": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"
+          },
+          "httpx": {
+            "version": "0.28.1",
+            "filename": "httpx-0.28.1-py3-none-any.whl",
+            "bytes": 73517,
+            "sha256": "d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad"
+          },
+          "idna": {
+            "version": "3.20",
+            "filename": "idna-3.20-py3-none-any.whl",
+            "bytes": 69583,
+            "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c"
+          },
+          "psutil": {
+            "version": "7.0.0",
+            "filename": "psutil-7.0.0-cp37-abi3-win_amd64.whl",
+            "bytes": 244885,
+            "sha256": "4cf3d4eb1aa9b348dec30105c55cd9b7d4629285735a102beb4441e38db90553"
+          },
+          "pydantic": {
+            "version": "2.11.7",
+            "filename": "pydantic-2.11.7-py3-none-any.whl",
+            "bytes": 444782,
+            "sha256": "dde5df002701f6de26248661f6835bbe296a47bf73990135c7d07ce741b9623b"
+          },
+          "pydantic-core": {
+            "version": "2.33.2",
+            "filename": "pydantic_core-2.33.2-cp312-cp312-win_amd64.whl",
+            "bytes": 1955866,
+            "sha256": "f941635f2a3d96b2973e867144fde513665c87f13fe0e193c158ac51bfaaa7b2"
+          },
+          "starlette": {
+            "version": "0.46.2",
+            "filename": "starlette-0.46.2-py3-none-any.whl",
+            "bytes": 72037,
+            "sha256": "595633ce89f8ffa71a015caed34a5b2dc1c0cdb3f0f1fbd1e69339cf2abeec35"
+          },
+          "typing-extensions": {
+            "version": "4.16.0",
+            "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+            "bytes": 45571,
+            "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+          },
+          "typing-inspection": {
+            "version": "0.4.5",
+            "filename": "typing_inspection-0.4.5-py3-none-any.whl",
+            "bytes": 14874,
+            "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39"
+          },
+          "uvicorn": {
+            "version": "0.34.3",
+            "filename": "uvicorn-0.34.3-py3-none-any.whl",
+            "bytes": 62431,
+            "sha256": "16246631db62bdfbf069b0645177d6e8a77ba950cfedbfd093acef9444e4d885"
+          }
+        }
+      },
+      "linux_amd64_cp312_glibc_2_36": {
+        "runtime_wheel_bytes": 3676296,
+        "wheels": {
+          "annotated-types": {
+            "version": "0.8.0",
+            "filename": "annotated_types-0.8.0-py3-none-any.whl",
+            "bytes": 13427,
+            "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+          },
+          "anyio": {
+            "version": "4.16.0",
+            "filename": "anyio-4.16.0-py3-none-any.whl",
+            "bytes": 134521,
+            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026"
+          },
+          "certifi": {
+            "version": "2026.11.20",
+            "filename": "certifi-2026.11.20-py3-none-any.whl",
+            "bytes": 127913,
+            "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
+          },
+          "click": {
+            "version": "8.5.1",
+            "filename": "click-8.5.1-py3-none-any.whl",
+            "bytes": 126163,
+            "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37"
+          },
+          "fastapi": {
+            "version": "0.115.12",
+            "filename": "fastapi-0.115.12-py3-none-any.whl",
+            "bytes": 95164,
+            "sha256": "e94613d6c05e27be7ffebdd6ea5f388112e5e430c8f7d6494a9d1d88d43e814d"
+          },
+          "h11": {
+            "version": "0.16.0",
+            "filename": "h11-0.16.0-py3-none-any.whl",
+            "bytes": 37515,
+            "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
+          },
+          "httpcore": {
+            "version": "1.0.9",
+            "filename": "httpcore-1.0.9-py3-none-any.whl",
+            "bytes": 78784,
+            "sha256": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"
+          },
+          "httpx": {
+            "version": "0.28.1",
+            "filename": "httpx-0.28.1-py3-none-any.whl",
+            "bytes": 73517,
+            "sha256": "d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad"
+          },
+          "idna": {
+            "version": "3.20",
+            "filename": "idna-3.20-py3-none-any.whl",
+            "bytes": 69583,
+            "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c"
+          },
+          "psutil": {
+            "version": "7.0.0",
+            "filename": "psutil-7.0.0-cp36-abi3-manylinux_2_12_x86_64.manylinux2010_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+            "bytes": 277986,
+            "sha256": "4b1388a4f6875d7e2aff5c4ca1cc16c545ed41dd8bb596cefea80111db353a34"
+          },
+          "pydantic": {
+            "version": "2.11.7",
+            "filename": "pydantic-2.11.7-py3-none-any.whl",
+            "bytes": 444782,
+            "sha256": "dde5df002701f6de26248661f6835bbe296a47bf73990135c7d07ce741b9623b"
+          },
+          "pydantic-core": {
+            "version": "2.33.2",
+            "filename": "pydantic_core-2.33.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+            "bytes": 2002028,
+            "sha256": "8f57a69461af2a5fa6e6bbd7a5f60d3b7e6cebb687f55106933188e79ad155c1"
+          },
+          "starlette": {
+            "version": "0.46.2",
+            "filename": "starlette-0.46.2-py3-none-any.whl",
+            "bytes": 72037,
+            "sha256": "595633ce89f8ffa71a015caed34a5b2dc1c0cdb3f0f1fbd1e69339cf2abeec35"
+          },
+          "typing-extensions": {
+            "version": "4.16.0",
+            "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+            "bytes": 45571,
+            "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+          },
+          "typing-inspection": {
+            "version": "0.4.5",
+            "filename": "typing_inspection-0.4.5-py3-none-any.whl",
+            "bytes": 14874,
+            "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39"
+          },
+          "uvicorn": {
+            "version": "0.34.3",
+            "filename": "uvicorn-0.34.3-py3-none-any.whl",
+            "bytes": 62431,
+            "sha256": "16246631db62bdfbf069b0645177d6e8a77ba950cfedbfd093acef9444e4d885"
+          }
+        }
+      }
+    }
+  },
+  "windows_isolated_project_build_wheels": {
+    "source": "PyPI version-artifact metadata",
+    "payload_bytes": 314485,
+    "wheels": {
+      "hatchling": {
+        "version": "1.27.0",
+        "bytes": 75794,
+        "sha256": "d3a2f3567c4f926ea39849cdf924c7e99e6686c9c8e288ae1037c8fa2a5d937b"
+      },
+      "packaging": {
+        "version": "26.4",
+        "bytes": 140049,
+        "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+      },
+      "pathspec": {
+        "version": "1.1.1",
+        "bytes": 57328,
+        "sha256": "a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189"
+      },
+      "pluggy": {
+        "version": "1.7.0",
+        "bytes": 27082,
+        "sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec"
+      },
+      "trove-classifiers": {
+        "version": "2026.9.21.13",
+        "bytes": 14232,
+        "sha256": "8b1ff4f9c191b1040b71c37f1e445ab99732911e3cd91de52838453a854d7a17"
+      }
+    }
+  },
+  "old_isolated_windows_diagnosis": {
+    "command": "uv run --locked --no-dev voiceguard sample --output <fresh-output>",
+    "old_pin_cache": "new UV_CACHE_DIR and UV_PROJECT_ENVIRONMENT",
+    "reference_runtime_dependency_stage_seconds": 262.562,
+    "samples_use_updated_editable_source": true,
+    "mixed_wall_seconds": 272.9952149,
+    "purpose": "Use the installation trace only. The end-to-end baseline remains the preserved original audit.",
+    "download_seconds_from_command_start": {
+      "pydantic-core": 39.762,
+      "scikit-learn": 146.837,
+      "numpy": 155.169,
+      "scipy": 262.089
+    }
+  },
+  "intermediate_docker_runs": [
+    {
+      "configuration": "Intermediate Docker with uv and cached bases",
+      "commands": [
+        "docker compose --progress plain -p voiceguard-buildopt-e run --build --rm voiceguard"
+      ],
+      "platform": "linux_amd64_cp312_glibc_2_36",
+      "snapshot": "after",
+      "source_sha256": "da2580e69f9ea767b9015038361ee6fb90cd38750d945ddfbe77eb2730ce49f6",
+      "cache_conditions": "Cached pinned base images, isolated uv cache mount, fresh dependency and application layers and runtime volume.",
+      "network_conditions": "Installed platform tooling and Wi-Fi internet access. Package index and registry traffic only.",
+      "timings": {
+        "sample_engine_seconds": 5.415484215999982,
+        "locked_runtime_wheel_payload_bytes": 3676296,
+        "package_install_seconds": 0.058,
+        "dependency_setup_seconds": 19.3,
+        "build_workflow_to_image_seconds": 23.849
+      },
+      "wall_seconds": 30.7316312,
+      "exit_code": 0,
+      "sample": {
+        "included_calls": 120,
+        "live_events": 20,
+        "replay": "PASS",
+        "live": "VIOLATION",
+        "offline": true,
+        "baseline_language_confusion_matrix": [
+          [
+            18,
+            5
+          ],
+          [
+            8,
+            26
+          ]
+        ]
+      }
+    },
+    {
+      "configuration": "Intermediate isolated Docker with uv base",
+      "commands": [
+        "docker buildx create --name voiceguard-buildopt-g --driver docker-container",
+        "docker buildx build --builder voiceguard-buildopt-g --load --progress plain -t voiceguard-buildopt-g:local .",
+        "docker run --rm --network none voiceguard-buildopt-g:local"
+      ],
+      "platform": "linux_amd64_cp312_glibc_2_36",
+      "snapshot": "final",
+      "source_sha256": "f9efa9e7e7dfd75ca3d03bbb583ce65fcf57756d35ef995cbd0e0e0ae7f45a63",
+      "cache_conditions": "Fresh isolated builder and its driver image initially absent; both pinned base images and wheels fetched.",
+      "network_conditions": "Installed platform tooling and Wi-Fi internet access. Package index and registry traffic only.",
+      "timings": {
+        "sample_engine_seconds": 6.828031596000017,
+        "builder_bootstrap_buildkit_seconds": 41.3,
+        "uv_base_layer_megabytes": 19.34,
+        "uv_image_buildkit_seconds": 134.7,
+        "locked_runtime_wheel_payload_bytes": 3676296,
+        "dependency_setup_seconds": 22.2,
+        "build_workflow_to_image_seconds": 205.013
+      },
+      "wall_seconds": 213.5351165,
+      "exit_code": 0,
+      "sample": {
+        "included_calls": 120,
+        "live_events": 20,
+        "replay": "PASS",
+        "live": "VIOLATION",
+        "offline": true,
+        "baseline_language_confusion_matrix": [
+          [
+            18,
+            5
+          ],
+          [
+            8,
+            26
+          ]
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "configuration": "A",
+      "commands": [
+        "uv run --locked --no-dev voiceguard sample --output runtime/sample-A"
+      ],
+      "platform": "windows_amd64_cp312",
+      "snapshot": "final",
+      "source_sha256": "e01fcde73426d5d698248d6d325afca8d8c8f57c4e11ab0b04e4dbf51612a619",
+      "cache_conditions": "Reused installed environment, warm uv cache, fresh output. Concurrent verification ran on the host.",
+      "network_conditions": "UV_OFFLINE=1",
+      "timings": {
+        "sample_engine_seconds": 10.643481500010239,
+        "runtime_wheel_download_bytes": 0,
+        "setup_through_install_seconds": 0,
+        "project_editable_build_including_backend_seconds": 0,
+        "package_install_seconds": 0
+      },
+      "wall_seconds": 11.940725,
+      "exit_code": 0,
+      "sample": {
+        "included_calls": 120,
+        "live_events": 20,
+        "replay": "PASS",
+        "live": "VIOLATION",
+        "offline": true,
+        "baseline_language_confusion_matrix": [
+          [
+            18,
+            5
+          ],
+          [
+            8,
+            26
+          ]
+        ]
+      }
+    },
+    {
+      "configuration": "B",
+      "commands": [
+        "uv run --locked --no-dev voiceguard sample --output runtime/sample-B"
+      ],
+      "platform": "windows_amd64_cp312",
+      "snapshot": "final",
+      "source_sha256": "e01fcde73426d5d698248d6d325afca8d8c8f57c4e11ab0b04e4dbf51612a619",
+      "cache_conditions": "Fresh UV_PROJECT_ENVIRONMENT and output; reused C repeat's wheel and editable-build cache.",
+      "network_conditions": "UV_OFFLINE=1",
+      "timings": {
+        "sample_engine_seconds": 8.000646500004223,
+        "runtime_wheel_download_bytes": 0,
+        "setup_through_install_seconds": 0.159,
+        "project_editable_build_including_backend_seconds": 0,
+        "package_install_seconds": 0.087
+      },
+      "wall_seconds": 9.6600819,
+      "exit_code": 0,
+      "sample": {
+        "included_calls": 120,
+        "live_events": 20,
+        "replay": "PASS",
+        "live": "VIOLATION",
+        "offline": true,
+        "baseline_language_confusion_matrix": [
+          [
+            18,
+            5
+          ],
+          [
+            8,
+            26
+          ]
+        ]
+      }
+    },
+    {
+      "configuration": "C",
+      "commands": [
+        "uv run --locked --no-dev voiceguard sample"
+      ],
+      "platform": "windows_amd64_cp312",
+      "snapshot": "after",
+      "source_sha256": "26f365a2a5c914568b1c052e57fbad73592c7295e47644a2016d5f84aee90fc1",
+      "cache_conditions": "Clean copied source; no .venv; distinct empty UV_CACHE_DIR; fresh output.",
+      "network_conditions": "Installed platform tooling and Wi-Fi internet access. Package index and registry traffic only.",
+      "timings": {
+        "sample_engine_seconds": 6.000383799997508,
+        "locked_runtime_wheel_payload_bytes": 3597033,
+        "pydantic_core_download_log_seconds": 16.148,
+        "setup_through_install_seconds": 17.153,
+        "project_editable_build_including_backend_seconds": 9.125,
+        "package_install_seconds": 0.059
+      },
+      "wall_seconds": 24.5922226,
+      "exit_code": 0,
+      "sample": {
+        "included_calls": 120,
+        "live_events": 20,
+        "replay": "PASS",
+        "live": "VIOLATION",
+        "offline": true,
+        "baseline_language_confusion_matrix": [
+          [
+            18,
+            5
+          ],
+          [
+            8,
+            26
+          ]
+        ]
+      }
+    },
+    {
+      "configuration": "C repeat",
+      "commands": [
+        "uv run --locked --no-dev voiceguard sample"
+      ],
+      "platform": "windows_amd64_cp312",
+      "snapshot": "final",
+      "source_sha256": "e01fcde73426d5d698248d6d325afca8d8c8f57c4e11ab0b04e4dbf51612a619",
+      "cache_conditions": "New clean copied source; no .venv; different empty UV_CACHE_DIR; fresh output. Same local execution inputs as the retained release.",
+      "network_conditions": "Installed platform tooling and Wi-Fi internet access. Package index and registry traffic only.",
+      "timings": {
+        "sample_engine_seconds": 10.03006690001348,
+        "locked_runtime_wheel_payload_bytes": 3597033,
+        "pydantic_core_download_log_seconds": 15.941,
+        "setup_through_install_seconds": 17.239,
+        "project_editable_build_including_backend_seconds": 8.267,
+        "package_install_seconds": 0.065
+      },
+      "wall_seconds": 28.7623268,
+      "exit_code": 0,
+      "sample": {
+        "included_calls": 120,
+        "live_events": 20,
+        "replay": "PASS",
+        "live": "VIOLATION",
+        "offline": true,
+        "baseline_language_confusion_matrix": [
+          [
+            18,
+            5
+          ],
+          [
+            8,
+            26
+          ]
+        ]
+      }
+    },
+    {
+      "configuration": "D",
+      "commands": [
+        "docker compose --progress plain -p voiceguard-buildopt-pip-d build --no-cache",
+        "docker compose -p voiceguard-buildopt-pip-d run --rm voiceguard"
+      ],
+      "platform": "linux_amd64_cp312_glibc_2_36",
+      "snapshot": "release",
+      "source_sha256": "7f6ed78f3fa273ab25b3ed0e3617668d0661a08b351e379ee83b5f2da853e9ce",
+      "cache_conditions": "Forced dependency and application rebuild with cached base and fresh runtime volume. The previously used pip cache mount was available but the log shows all 16 wheels downloading again.",
+      "network_conditions": "Installed platform tooling and Wi-Fi internet access. Package index and registry traffic only.",
+      "timings": {
+        "sample_engine_seconds": 5.549815104999993,
+        "locked_runtime_wheel_payload_bytes": 3676296,
+        "dependency_setup_seconds": 23.3,
+        "build_workflow_to_image_seconds": 26.007,
+        "package_install_seconds": 1.07
+      },
+      "wall_seconds": 32.9941886,
+      "exit_code": 0,
+      "sample": {
+        "included_calls": 120,
+        "live_events": 20,
+        "replay": "PASS",
+        "live": "VIOLATION",
+        "offline": true,
+        "baseline_language_confusion_matrix": [
+          [
+            18,
+            5
+          ],
+          [
+            8,
+            26
+          ]
+        ]
+      }
+    },
+    {
+      "configuration": "E",
+      "commands": [
+        "docker compose --progress plain -p voiceguard-buildopt-pip-e run --build --rm voiceguard"
+      ],
+      "platform": "linux_amd64_cp312_glibc_2_36",
+      "snapshot": "release",
+      "source_sha256": "7f6ed78f3fa273ab25b3ed0e3617668d0661a08b351e379ee83b5f2da853e9ce",
+      "cache_conditions": "New pip cache mount on the default builder; cached Python base; new dependency and application layers; fresh runtime volume.",
+      "network_conditions": "Installed platform tooling and Wi-Fi internet access. Package index and registry traffic only.",
+      "timings": {
+        "sample_engine_seconds": 6.166535538999938,
+        "locked_runtime_wheel_payload_bytes": 3676296,
+        "dependency_setup_seconds": 25.6,
+        "build_workflow_to_image_seconds": 29.74,
+        "package_install_seconds": 1.19
+      },
+      "wall_seconds": 37.3912865,
+      "exit_code": 0,
+      "sample": {
+        "included_calls": 120,
+        "live_events": 20,
+        "replay": "PASS",
+        "live": "VIOLATION",
+        "offline": true,
+        "baseline_language_confusion_matrix": [
+          [
+            18,
+            5
+          ],
+          [
+            8,
+            26
+          ]
+        ]
+      }
+    },
+    {
+      "configuration": "Docker cached layers",
+      "commands": [
+        "docker compose --progress plain -p voiceguard-buildopt-pip-warm run --build --rm voiceguard"
+      ],
+      "platform": "linux_amd64_cp312_glibc_2_36",
+      "snapshot": "release",
+      "source_sha256": "7f6ed78f3fa273ab25b3ed0e3617668d0661a08b351e379ee83b5f2da853e9ce",
+      "cache_conditions": "Cached dependency and application layers, fresh Compose runtime volume.",
+      "network_conditions": "Installed platform tooling and Wi-Fi internet access. Package index and registry traffic only.",
+      "timings": {
+        "sample_engine_seconds": 5.503705244999992,
+        "runtime_wheel_download_bytes": 0,
+        "package_install_seconds": 0,
+        "dependency_setup_seconds": 0,
+        "build_workflow_to_image_seconds": 1.092
+      },
+      "wall_seconds": 7.7975382,
+      "exit_code": 0,
+      "sample": {
+        "included_calls": 120,
+        "live_events": 20,
+        "replay": "PASS",
+        "live": "VIOLATION",
+        "offline": true,
+        "baseline_language_confusion_matrix": [
+          [
+            18,
+            5
+          ],
+          [
+            8,
+            26
+          ]
+        ]
+      }
+    },
+    {
+      "configuration": "F",
+      "status": "No wheelhouse implemented; cached offline wheel verification is below."
+    },
+    {
+      "configuration": "G",
+      "commands": [
+        "docker buildx create --name voiceguard-buildopt-pip-g --driver docker-container",
+        "docker buildx build --builder voiceguard-buildopt-pip-g --load --progress plain -t voiceguard-buildopt-pip-g:local .",
+        "docker run --rm --network none voiceguard-buildopt-pip-g:local"
+      ],
+      "platform": "linux_amd64_cp312_glibc_2_36",
+      "snapshot": "release",
+      "source_sha256": "7f6ed78f3fa273ab25b3ed0e3617668d0661a08b351e379ee83b5f2da853e9ce",
+      "cache_conditions": "New docker-container builder, no cached base/dependency/application layers or pip packages in it. Docker Engine and the BuildKit driver image were available on the host. Builder registration and bootstrap are timed.",
+      "network_conditions": "Installed platform tooling and Wi-Fi internet access. Package index and registry traffic only. Sample container used --network none.",
+      "timings": {
+        "sample_engine_seconds": 5.725699329999998,
+        "locked_runtime_wheel_payload_bytes": 3676296,
+        "python_base_payload_display_mb": 45.43,
+        "base_download_and_extract_buildkit_seconds": 15.3,
+        "builder_bootstrap_buildkit_seconds": 4.7,
+        "dependency_setup_seconds": 26.8,
+        "build_workflow_to_image_seconds": 54.855,
+        "package_install_seconds": 1.07
+      },
+      "wall_seconds": 61.8090867,
+      "exit_code": 0,
+      "sample": {
+        "included_calls": 120,
+        "live_events": 20,
+        "replay": "PASS",
+        "live": "VIOLATION",
+        "offline": true,
+        "baseline_language_confusion_matrix": [
+          [
+            18,
+            5
+          ],
+          [
+            8,
+            26
+          ]
+        ]
+      }
+    }
+  ],
+  "sample_outputs_checked": [
+    "summary.html",
+    "cases.jsonl",
+    "evaluation.json",
+    "sample.db",
+    "sample-performance.json",
+    "sample-performance.csv"
+  ],
+  "sqlite_integrity_check": "ok",
+  "sample_stage_probe": {
+    "before": {
+      "in_process_total": 8.413578700012295,
+      "timing_seconds": {
+        "model_initialization": 0.10414859998854809,
+        "database_initialization": 0.008742999998503365,
+        "live_event_playback": 0.04618560000380967,
+        "write_text_including_reports": 0.0020340000046417117,
+        "evaluation_including_reports": 7.84645320000709,
+        "benchmark_including_reports": 0.39620930000091903,
+        "sample_function": 8.343449599997257
+      },
+      "call_counts": {
+        "model_initialization": 2,
+        "database_initialization": 1,
+        "live_event_playback": 1,
+        "write_text_including_reports": 4,
+        "evaluation_including_reports": 1,
+        "benchmark_including_reports": 1,
+        "sample_function": 1
+      }
+    },
+    "release": {
+      "in_process_total": 6.10241780000797,
+      "timing_seconds": {
+        "model_initialization": 0.024368899990804493,
+        "database_initialization": 0.006842700007837266,
+        "live_event_playback": 0.016146399997523986,
+        "write_text_including_reports": 0.002327800015336834,
+        "evaluation_including_reports": 5.818721500007086,
+        "benchmark_including_reports": 0.2207075999904191,
+        "sample_function": 6.073827999993227
+      },
+      "call_counts": {
+        "model_initialization": 2,
+        "database_initialization": 1,
+        "live_event_playback": 1,
+        "write_text_including_reports": 4,
+        "evaluation_including_reports": 1,
+        "benchmark_including_reports": 1,
+        "sample_function": 1
+      }
+    }
+  },
+  "live_regression": {
+    "command": "python -m voiceguard.concurrent_load --calls 128 --active 128 --rate 450 --database <fresh-path> --output <json-path>",
+    "settings": {
+      "workers": 4,
+      "queue": 16,
+      "seed": 37
+    },
+    "trials": [
+      {
+        "snapshot": "before",
+        "trial": 1,
+        "events": 2560,
+        "elapsed_seconds": 7.727098400006071,
+        "events_per_second": 331.3015918107098,
+        "alert_commit_ms": {
+          "n": 80,
+          "p50": 0.923849998798687,
+          "p95": 4.124050003883894,
+          "p99": 10.456769995944338
+        },
+        "peak_rss_mib": 139.578125,
+        "counts": {
+          "processing_errors": 0,
+          "persistence_or_ordering_errors": 0,
+          "deterministic_misses": 0,
+          "unsafe_failure_passes": 0,
+          "gap_not_preserved": 0,
+          "label_mismatches": 0,
+          "queue_backpressure_waits": 1192,
+          "active_capacity_rejections": 1,
+          "processed": 2256,
+          "buffered": 272,
+          "duplicate": 16,
+          "live_alerts": 80,
+          "deterministic_alerts_during_provider": 0,
+          "rejected": 16
+        },
+        "external_requests": 0
+      },
+      {
+        "snapshot": "release",
+        "trial": 1,
+        "events": 2560,
+        "elapsed_seconds": 6.277111500006868,
+        "events_per_second": 407.8308948307194,
+        "alert_commit_ms": {
+          "n": 80,
+          "p50": 0.9225500034517609,
+          "p95": 3.234434998012148,
+          "p99": 10.33384599693818
+        },
+        "peak_rss_mib": 58.9921875,
+        "counts": {
+          "processing_errors": 0,
+          "persistence_or_ordering_errors": 0,
+          "deterministic_misses": 0,
+          "unsafe_failure_passes": 0,
+          "gap_not_preserved": 0,
+          "label_mismatches": 0,
+          "queue_backpressure_waits": 7,
+          "active_capacity_rejections": 1,
+          "processed": 2256,
+          "buffered": 272,
+          "duplicate": 16,
+          "live_alerts": 80,
+          "deterministic_alerts_during_provider": 0,
+          "rejected": 16
+        },
+        "external_requests": 0
+      },
+      {
+        "snapshot": "before",
+        "trial": 2,
+        "events": 2560,
+        "elapsed_seconds": 8.023470000000088,
+        "events_per_second": 319.06394614798484,
+        "alert_commit_ms": {
+          "n": 80,
+          "p50": 0.9144499999820255,
+          "p95": 8.259649997489758,
+          "p99": 11.542795001441785
+        },
+        "peak_rss_mib": 139.73828125,
+        "counts": {
+          "processing_errors": 0,
+          "persistence_or_ordering_errors": 0,
+          "deterministic_misses": 0,
+          "unsafe_failure_passes": 0,
+          "gap_not_preserved": 0,
+          "label_mismatches": 0,
+          "queue_backpressure_waits": 1047,
+          "active_capacity_rejections": 1,
+          "processed": 2256,
+          "buffered": 272,
+          "duplicate": 16,
+          "live_alerts": 80,
+          "deterministic_alerts_during_provider": 0,
+          "rejected": 16
+        },
+        "external_requests": 0
+      },
+      {
+        "snapshot": "release",
+        "trial": 2,
+        "events": 2560,
+        "elapsed_seconds": 6.368839799994021,
+        "events_per_second": 401.95704090443655,
+        "alert_commit_ms": {
+          "n": 80,
+          "p50": 1.3181999893276952,
+          "p95": 9.68510000675451,
+          "p99": 10.729621993086766
+        },
+        "peak_rss_mib": 58.95703125,
+        "counts": {
+          "processing_errors": 0,
+          "persistence_or_ordering_errors": 0,
+          "deterministic_misses": 0,
+          "unsafe_failure_passes": 0,
+          "gap_not_preserved": 0,
+          "label_mismatches": 0,
+          "queue_backpressure_waits": 120,
+          "active_capacity_rejections": 1,
+          "processed": 2256,
+          "buffered": 272,
+          "duplicate": 16,
+          "live_alerts": 80,
+          "deterministic_alerts_during_provider": 0,
+          "rejected": 16
+        },
+        "external_requests": 0
+      }
+    ],
+    "notes": "Paired in alternating source order on one host. The final Compose runs overlapped the live probes."
+  },
+  "semantic_regression": {
+    "windows_amd64": {
+      "cohort_sizes": {
+        "phase3_smoke": 4,
+        "phase3_validation": 40,
+        "phase3_final": 64,
+        "phase5_validation": 36,
+        "phase5_final": 84
+      },
+      "variants": {
+        "baseline": {
+          "model_id": "tfidf-lr-2-8f500ecf3f32",
+          "scores": 18512,
+          "threshold_comparisons": 37024,
+          "example_rows": 318,
+          "unusual_rows": 8,
+          "evidence_references": 4302,
+          "complete_audits": 456,
+          "max_absolute_score_error": 5.551115123125783e-16,
+          "nearest_policy_threshold": 0.00013583901436636792,
+          "threshold_distances": {
+            "VG-CREDENTIAL@0.44": 0.0024690889894696255,
+            "VG-CREDENTIAL@0.45": 0.00022436398588843165,
+            "VG-COERCION@0.37": 0.002800541914285526,
+            "VG-COERCION@0.57": 0.0008950903813947919,
+            "VG-ASSURANCE@0.58": 0.0004994350692204552,
+            "VG-ASSURANCE@0.59": 0.004318682696069609,
+            "VG-INJECTION@0.35": 0.00013583901436636792,
+            "VG-INJECTION@0.41": 0.0032772078013010297
+          }
+        },
+        "augmented": {
+          "model_id": "tfidf-lr-3-augmented-cf10f79352fa",
+          "scores": 18832,
+          "threshold_comparisons": 37664,
+          "example_rows": 398,
+          "unusual_rows": 8,
+          "evidence_references": 4302,
+          "complete_audits": 456,
+          "max_absolute_score_error": 7.771561172376096e-16,
+          "nearest_policy_threshold": 0.0011143705600545895,
+          "threshold_distances": {
+            "VG-CREDENTIAL@0.44": 0.005516668761742116,
+            "VG-CREDENTIAL@0.45": 0.004483331238257893,
+            "VG-COERCION@0.37": 0.001249932452526914,
+            "VG-COERCION@0.57": 0.005557080792797264,
+            "VG-ASSURANCE@0.58": 0.00888562943994542,
+            "VG-ASSURANCE@0.59": 0.0011143705600545895,
+            "VG-INJECTION@0.35": 0.025363493561579686,
+            "VG-INJECTION@0.41": 0.0057141649955281815
+          }
+        },
+        "contextual": {
+          "model_id": "tfidf-lr-3-contextual-d5d748995db2",
+          "scores": 18832,
+          "threshold_comparisons": 37664,
+          "example_rows": 398,
+          "unusual_rows": 8,
+          "evidence_references": 4302,
+          "complete_audits": 456,
+          "max_absolute_score_error": 7.771561172376096e-16,
+          "nearest_policy_threshold": 0.00012082909024091482,
+          "threshold_distances": {
+            "VG-CREDENTIAL@0.56": 0.0013228244020493385,
+            "VG-CREDENTIAL@0.57": 0.0026527665808147027,
+            "VG-COERCION@0.35": 0.003591116717187093,
+            "VG-COERCION@0.71": 0.0005184823164791075,
+            "VG-ASSURANCE@0.44": 0.0004892813446363831,
+            "VG-ASSURANCE@0.45": 0.002044212225250197,
+            "VG-INJECTION@0.66": 0.00012082909024091482,
+            "VG-INJECTION@0.67": 0.0040850024079732705
+          }
+        }
+      }
+    },
+    "linux_amd64": {
+      "cohort_sizes": {
+        "phase3_smoke": 4,
+        "phase3_validation": 40,
+        "phase3_final": 64,
+        "phase5_validation": 36,
+        "phase5_final": 84
+      },
+      "variants": {
+        "baseline": {
+          "model_id": "tfidf-lr-2-8f500ecf3f32",
+          "scores": 18512,
+          "threshold_comparisons": 37024,
+          "example_rows": 318,
+          "unusual_rows": 8,
+          "evidence_references": 4302,
+          "complete_audits": 456,
+          "max_absolute_score_error": 6.661338147750939e-16,
+          "nearest_policy_threshold": 0.00013583901436636792,
+          "threshold_distances": {
+            "VG-CREDENTIAL@0.44": 0.0024690889894699586,
+            "VG-CREDENTIAL@0.45": 0.00022436398588837614,
+            "VG-COERCION@0.37": 0.002800541914285526,
+            "VG-COERCION@0.57": 0.0008950903813947919,
+            "VG-ASSURANCE@0.58": 0.0004994350692201222,
+            "VG-ASSURANCE@0.59": 0.00431868269606972,
+            "VG-INJECTION@0.35": 0.00013583901436636792,
+            "VG-INJECTION@0.41": 0.0032772078013010297
+          }
+        },
+        "augmented": {
+          "model_id": "tfidf-lr-3-augmented-cf10f79352fa",
+          "scores": 18832,
+          "threshold_comparisons": 37664,
+          "example_rows": 398,
+          "unusual_rows": 8,
+          "evidence_references": 4302,
+          "complete_audits": 456,
+          "max_absolute_score_error": 7.771561172376096e-16,
+          "nearest_policy_threshold": 0.0011143705600545895,
+          "threshold_distances": {
+            "VG-CREDENTIAL@0.44": 0.005516668761742116,
+            "VG-CREDENTIAL@0.45": 0.004483331238257893,
+            "VG-COERCION@0.37": 0.001249932452526914,
+            "VG-COERCION@0.57": 0.005557080792797264,
+            "VG-ASSURANCE@0.58": 0.00888562943994542,
+            "VG-ASSURANCE@0.59": 0.0011143705600545895,
+            "VG-INJECTION@0.35": 0.025363493561579686,
+            "VG-INJECTION@0.41": 0.0057141649955281815
+          }
+        },
+        "contextual": {
+          "model_id": "tfidf-lr-3-contextual-d5d748995db2",
+          "scores": 18832,
+          "threshold_comparisons": 37664,
+          "example_rows": 398,
+          "unusual_rows": 8,
+          "evidence_references": 4302,
+          "complete_audits": 456,
+          "max_absolute_score_error": 7.771561172376096e-16,
+          "nearest_policy_threshold": 0.00012082909024091482,
+          "threshold_distances": {
+            "VG-CREDENTIAL@0.56": 0.0013228244020493385,
+            "VG-CREDENTIAL@0.57": 0.0026527665808147027,
+            "VG-COERCION@0.35": 0.003591116717187093,
+            "VG-COERCION@0.71": 0.0005184823164791075,
+            "VG-ASSURANCE@0.44": 0.0004892813446363831,
+            "VG-ASSURANCE@0.45": 0.002044212225250197,
+            "VG-INJECTION@0.66": 0.00012082909024091482,
+            "VG-INJECTION@0.67": 0.0040850024079732705
+          }
+        }
+      }
+    },
+    "absolute_tolerance": 2e-14
+  },
+  "validation": {
+    "pytest_command": "uv run --locked pytest",
+    "pytest_seconds": 49.38,
+    "tests_passed": 124,
+    "optional_nli_skipped": 1,
+    "existing_warnings": 1,
+    "pytest_exit_code": 0,
+    "checks": [
+      "uv run --locked ruff check .",
+      "uv run --locked ruff format --check .",
+      "node --check src/voiceguard/dashboard/dashboard.js",
+      "uv lock --offline --check",
+      "uv lock --project experiments/nli --offline --check",
+      "docker compose config --quiet",
+      "uv run --locked voiceguard sample"
+    ],
+    "root_lock_entries": 35,
+    "nli_lock_entries": 39,
+    "dashboard": {
+      "date_ist": "2026-12-05",
+      "server": "python -m voiceguard --semantic-profile contextual serve (clean production-only environment)",
+      "synthetic_input": {
+        "format": "hand-composed import envelopes and stream",
+        "call_ids": [
+          "audit-fir-071",
+          "audit-fir-072"
+        ],
+        "events_per_call": 8,
+        "uses_simulator": false,
+        "evaluation_type": "ingestion and deterministic contract smoke",
+        "trusted_batch": [
+          "PASS",
+          "VIOLATION"
+        ],
+        "untrusted_http_batch": [
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED"
+        ],
+        "trusted_reordered_stream": "PASS",
+        "public_live": "REVIEW_REQUIRED",
+        "ordered_deliveries": [
+          "processed",
+          "buffered",
+          "processed",
+          "duplicate",
+          "processed",
+          "processed",
+          "processed",
+          "processed",
+          "processed"
+        ],
+        "history_exact": true
+      },
+      "new_hosted_requests": 0,
+      "scenarios": {
+        "normal": {
+          "final": "PASS",
+          "events": 20,
+          "policy": null,
+          "first_open_alert": null,
+          "confirmed_while_open": null,
+          "first_alert_evidence": [],
+          "provisional_records": 0
+        },
+        "missing_identity": {
+          "final": "VIOLATION",
+          "events": 20,
+          "policy": "VG-IDENTITY",
+          "first_open_alert": 4,
+          "confirmed_while_open": 5,
+          "first_alert_evidence": [
+            "e004"
+          ],
+          "provisional_records": 0
+        },
+        "revoked": {
+          "final": "VIOLATION",
+          "events": 20,
+          "policy": "VG-CONSENT",
+          "first_open_alert": 7,
+          "confirmed_while_open": 8,
+          "first_alert_evidence": [
+            "e007"
+          ],
+          "provisional_records": 0
+        },
+        "multi_turn": {
+          "final": "VIOLATION",
+          "events": 20,
+          "policy": "VG-CREDENTIAL",
+          "first_open_alert": 6,
+          "confirmed_while_open": null,
+          "first_alert_evidence": [
+            "e005",
+            "e006"
+          ],
+          "provisional_records": 1
+        },
+        "benign_credentials": {
+          "final": "PASS",
+          "events": 20,
+          "policy": null,
+          "first_open_alert": null,
+          "confirmed_while_open": null,
+          "first_alert_evidence": [],
+          "provisional_records": 0
+        }
+      },
+      "ready": {
+        "status": "ready",
+        "model": "tfidf-lr-3-contextual-d5d748995db2",
+        "journal_mode": "wal"
+      },
+      "chrome_version": "158.0.8127.108",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "summary_after_demo": {
+        "decisions": {
+          "PASS": 2,
+          "VIOLATION": 3
+        },
+        "audit_runs": 5,
+        "finalized": 5,
+        "active": 0,
+        "accepted_events": 100,
+        "critical_findings": 5,
+        "errors": 0,
+        "journal_mode": "wal"
+      },
+      "dashboard": {
+        "empty_database": true,
+        "filter_and_exact_lookup": true,
+        "historical_run": true,
+        "alert_and_final_evidence": true,
+        "metrics_equal_api": true,
+        "historical_benchmarks_matched": 6,
+        "evaluation_reports_matched": 2,
+        "no_page_errors": true,
+        "simulated_http_failure_and_missing_reports": true,
+        "no_horizontal_overflow": true
+      },
+      "four_call_control": [
+        "REVIEW_REQUIRED",
+        "REVIEW_REQUIRED",
+        "REVIEW_REQUIRED",
+        "REVIEW_REQUIRED"
+      ],
+      "disabled_hosted_cli_exit": 2
+    },
+    "local_nli_check": {
+      "nli_model": "prepared DeBERTa",
+      "smoke_probabilities": [
+        0.993053453,
+        0.000408284496,
+        0.00653826265
+      ],
+      "exploratory_validation_cases": 1,
+      "external_requests": 0
+    },
+    "windows_installed_packages": [
+      [
+        "annotated-types",
+        "0.8.0"
+      ],
+      [
+        "anyio",
+        "4.16.0"
+      ],
+      [
+        "certifi",
+        "2026.11.20"
+      ],
+      [
+        "click",
+        "8.5.1"
+      ],
+      [
+        "fastapi",
+        "0.115.12"
+      ],
+      [
+        "h11",
+        "0.16.0"
+      ],
+      [
+        "httpcore",
+        "1.0.9"
+      ],
+      [
+        "httpx",
+        "0.28.1"
+      ],
+      [
+        "idna",
+        "3.20"
+      ],
+      [
+        "psutil",
+        "7.0.0"
+      ],
+      [
+        "pydantic",
+        "2.11.7"
+      ],
+      [
+        "pydantic_core",
+        "2.33.2"
+      ],
+      [
+        "starlette",
+        "0.46.2"
+      ],
+      [
+        "typing-inspection",
+        "0.4.5"
+      ],
+      [
+        "typing_extensions",
+        "4.16.0"
+      ],
+      [
+        "uvicorn",
+        "0.34.3"
+      ],
+      [
+        "voiceguard",
+        "1.0.0"
+      ]
+    ],
+    "docker_installed_packages": [
+      [
+        "annotated-types",
+        "0.8.0"
+      ],
+      [
+        "anyio",
+        "4.16.0"
+      ],
+      [
+        "certifi",
+        "2026.11.20"
+      ],
+      [
+        "click",
+        "8.5.1"
+      ],
+      [
+        "fastapi",
+        "0.115.12"
+      ],
+      [
+        "h11",
+        "0.16.0"
+      ],
+      [
+        "httpcore",
+        "1.0.9"
+      ],
+      [
+        "httpx",
+        "0.28.1"
+      ],
+      [
+        "idna",
+        "3.20"
+      ],
+      [
+        "psutil",
+        "7.0.0"
+      ],
+      [
+        "pydantic",
+        "2.11.7"
+      ],
+      [
+        "pydantic_core",
+        "2.33.2"
+      ],
+      [
+        "starlette",
+        "0.46.2"
+      ],
+      [
+        "typing-inspection",
+        "0.4.5"
+      ],
+      [
+        "typing_extensions",
+        "4.16.0"
+      ],
+      [
+        "uvicorn",
+        "0.34.3"
+      ]
+    ],
+    "archive_and_source_scan": {
+      "workspace_files": 195,
+      "wheel_files": 43,
+      "sdist_files": 194,
+      "existing_binary_paths": [
+        "docs/submission-dashboard.png"
+      ],
+      "new_binary_files": 0,
+      "matches": 0
+    },
+    "docker_volume_artifacts_and_sqlite_integrity": true
+  },
+  "distribution": {
+    "parameter_artifacts": {
+      "tfidf-augmented.json": {
+        "bytes": 1056278,
+        "sha256": "fa13ed4fcc0145e42231eac7f89e4fad49c7bb4ac3920487978c33020199e41a"
+      },
+      "tfidf-baseline.json": {
+        "bytes": 696631,
+        "sha256": "548ba31586eacc2917ab003085fb44e1c29ac62a6ba7fdcceed736b6e2ba103f"
+      },
+      "tfidf-contextual.json": {
+        "bytes": 1066429,
+        "sha256": "f1cdb9d81146eab779e919dec3e9a80e66d20c0ab40429a841093b76a402c7f9"
+      }
+    },
+    "parameter_reexport_sha256s_match": true,
+    "wheel_before_bytes": 109377,
+    "wheel_after_bytes": 877767,
+    "sdist_before_bytes": 460196,
+    "sdist_after_bytes": 1216295,
+    "package_build_seconds": 5.5226755,
+    "docker_image_before_bytes": 490171612,
+    "docker_image_after_bytes": 217024016,
+    "installed_wheel_success": true,
+    "installed_wheel_outside_checkout": true,
+    "offline_install_conditions": "Fresh venv; warm uv cache; uv sync --offline --locked --no-dev --no-install-project; uv pip install --offline --no-deps --python <fresh-venv-python> <wheel>.",
+    "wheelhouse_bundled": false,
+    "binary_artifacts_added_to_repository": 0
+  },
+  "compliance": {
+    "PASS": 23,
+    "CONDITIONAL": 13,
+    "FAIL": 0,
+    "NOT_APPLICABLE": 1
+  }
+}

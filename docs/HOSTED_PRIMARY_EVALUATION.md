@@ -2,6 +2,8 @@
 
 **Experimental only.** The established offline model remains the default. Groq completed the smoke requests and the application rejected one response whose evidence failed validation. The candidate-authored cohort is pending, so the semantic adoption targets remain unevaluated on independent cases.
 
+The [Phase 7 candidate guide](EVALUATION.md#phase-7-candidate-guide) uses this frozen evaluator for the optional hosted comparison and records the request budget.
+
 ## Runtime evidence and decisions
 
 `voiceguard --semantic-profile hosted-primary simulate` selects established TF-IDF for live warnings and requires Groq for final semantic judgment. Configure `LLM_ENABLED=true`, `LLM_MODEL=openai/gpt-oss-120b` and `GROQ_API_KEY` in the shell first. The profile also supports `serve` for its server-owned demo and `audit --trusted-synthetic`. It is separate from the existing `--hosted` selective route. Public API submissions use the existing local path, including when the server's demo uses hosted-primary.

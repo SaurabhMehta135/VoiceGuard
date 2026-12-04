@@ -1,0 +1,138 @@
+{
+  "date_ist": "2026-12-04",
+  "machine": {
+    "os": "Windows 11 Home build 26300",
+    "cpu": "AMD Ryzen 5 5600H",
+    "physical_cores": 6,
+    "logical_cores": 12,
+    "visible_ram_gib": 15.4,
+    "python_windows": "3.12.3",
+    "uv": "0.13.7",
+    "docker_desktop": "4.101.0",
+    "docker_engine": "29.10.1",
+    "docker_compose": "5.8.1",
+    "docker_platform": "linux/amd64",
+    "docker_cpus": 12,
+    "docker_memory_bytes": 8011931648,
+    "python_container": "3.12.12"
+  },
+  "target_seconds": 180,
+  "local_uncached": {
+    "command": "uv run --locked --no-dev voiceguard sample",
+    "environment": "UV_NO_CACHE=true, UV_PYTHON=3.12, UV_PYTHON_DOWNLOADS=never",
+    "fresh_environment": true,
+    "fresh_output": true,
+    "wall_seconds": 465.4668927,
+    "engine_seconds": 6.5202303,
+    "notes": "Fetched the large wheels. Windows logged transitory access-denied rename retries. Docker wheel downloads overlapped. The source-only run predated dashboard report labeling changes.",
+    "exit_code": 0,
+    "met_target": false
+  },
+  "local_warm": {
+    "command": "uv run --locked --no-dev voiceguard sample",
+    "environment": "Same installed virtual environment and output path as uncached run",
+    "wall_seconds": 8.7319067,
+    "engine_seconds": 6.3372442,
+    "exit_code": 0,
+    "met_target": true
+  },
+  "local_fresh_cached_wheels": {
+    "command": "uv run --offline --locked --no-dev voiceguard sample --output <fresh-output>",
+    "environment": "New UV_PROJECT_ENVIRONMENT; existing uv package cache; dashboard reporting patch included",
+    "wall_seconds": 12.8694343,
+    "engine_seconds": 6.2893481,
+    "installed_packages": 23,
+    "exit_code": 0,
+    "met_target": true
+  },
+  "docker_fresh_dependencies": {
+    "build_command": "docker compose build --no-cache",
+    "run_command": "docker compose run --rm voiceguard",
+    "environment": "Cached base images, new dependency layer, large wheels fetched, fresh runtime volume. The Dockerfile retains a BuildKit uv cache mount that --no-cache does not itself clear.",
+    "build_seconds": 486.2414578,
+    "dependency_step_seconds": 472.4,
+    "build_and_run_seconds": 497.2533492,
+    "engine_seconds": 6.269912,
+    "build_exit_code": 0,
+    "run_exit_code": 0,
+    "met_target": false
+  },
+  "docker_warm": {
+    "command": "docker compose run --build --rm voiceguard",
+    "environment": "Cached dependency and application layers, fresh runtime volume",
+    "build_and_run_seconds": 11.2172251,
+    "engine_seconds": 6.2943454,
+    "exit_code": 0,
+    "met_target": true
+  },
+  "docker_final_source": {
+    "command": "docker compose run --build --rm voiceguard",
+    "environment": "Fresh application layer with dashboard reporting patch, cached dependencies, fresh runtime volume",
+    "build_and_run_seconds": 11.9907472,
+    "engine_seconds": 6.4270166,
+    "exit_code": 0,
+    "met_target": true,
+    "network_disabled_check": {
+      "command": "docker run --rm --network none voiceguard-submission-verified-voiceguard",
+      "run_only_seconds": 9.5505204,
+      "exit_code": 0
+    }
+  },
+  "release_snapshot_recheck": {
+    "source_files": 185,
+    "local_command": "uv run --locked --no-dev voiceguard sample",
+    "local_fresh_environment_cached_wheels_wall_seconds": 20.6923961,
+    "local_engine_seconds": 8.4421725,
+    "local_exit_code": 0,
+    "docker_command": "docker compose run --build --rm voiceguard",
+    "docker_cached_dependencies_fresh_volume_build_and_run_seconds": 17.6516321,
+    "docker_engine_seconds": 7.0639092,
+    "docker_exit_code": 0,
+    "pytest_reported_seconds": 24.04,
+    "tests_passed": 115,
+    "optional_nli_skipped": 1,
+    "existing_deprecation_warnings": 1,
+    "notes": "The local install, package build check and Docker sample overlapped. These measurements include final dashboard labeling changes."
+  },
+  "common_sample_result": {
+    "offline": true,
+    "replay": "PASS",
+    "live": "VIOLATION",
+    "live_first_review_sequence": 7,
+    "live_confirmation_sequence": 8,
+    "final_live_events": 20,
+    "benchmark_calls": 120,
+    "new_hosted_requests": 0
+  },
+  "locked_suite": {
+    "command": "uv run --locked pytest",
+    "wall_seconds": 46.3834877,
+    "pytest_reported_seconds": 38.06,
+    "passed": 115,
+    "optional_nli_skipped": 1,
+    "existing_deprecation_warnings": 1
+  },
+  "lock_and_build": {
+    "root": "uv lock --offline --check",
+    "optional_nli": "uv lock --project experiments/nli --offline --check",
+    "build": "uv build --offline",
+    "build_seconds": 5.4991241,
+    "root_resolved_entries": 35,
+    "optional_nli_resolved_entries": 44,
+    "wheel_installed_with_locked_dependencies": true,
+    "sample_ran_from_installed_wheel_outside_checkout": true
+  },
+  "historical_over_limit": {
+    "evidence": "sample-timings.json",
+    "docker_uncached_build_and_run_seconds": 212.7
+  },
+  "build_optimization_followup": {
+    "date_ist": "2026-12-05",
+    "report": "build-optimization.json",
+    "local_empty_cache_wall_seconds": [24.5922226, 28.7623268],
+    "docker_compose_empty_dependency_cache_cached_python_wall_seconds": 37.3912865,
+    "isolated_docker_empty_base_and_dependencies_wall_seconds": 61.8090867,
+    "tests_passed": 124,
+    "met_target_under_reported_conditions": true
+  }
+}

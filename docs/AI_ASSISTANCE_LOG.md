@@ -1,6 +1,23 @@
 # AI assistance log
 
-OpenAI Codex (GPT-6 agent, exact serving model unreported) read the brief and PDF, designed and implemented the first version, then performed the independent repository audit and Phase 3 experiments. The initial work used mocked hosted responses. Phase 3 obtained authorization for one Groq model check and 48 synthetic completions.
+ChatGPT assisted planning and review. OpenAI Codex (GPT-6 agent, exact serving model unreported) read the brief and PDF, designed and implemented the first version, then performed the independent repository audit and Phase 3 experiments. The initial work used mocked hosted responses. Phase 3 obtained authorization for one Groq model check and 48 synthetic completions using `openai/gpt-oss-120b`.
+
+## Build optimization corrections
+
+- Codex's initial inference-only Docker build passed with cached base images but took 213.54 s in a new isolated builder. The 19.34 MB uv image layer arrived late from GHCR. Codex removed the extra installer image from Docker and used the pinned Python image's pip with a verified export of the uv lock. The new isolated run, including acquisition of the pinned Python base and dependencies, completed in 61.81 s.
+- The first optimized source still routed optional Phase 5 `evaluate` through the Phase 4 historical source guard. The exploratory command reproduced `Frozen source has changed: src/voiceguard/semantic.py`. Codex made exploratory evaluation load the current local profiles and kept the strict guard on historical final reproduction. A local DeBERTa evaluation completed with zero external requests.
+- The first offline wheel probe tried to resolve from a fresh direct-wheel cache that lacked index records. It failed on `annotated-types` even though the locked wheel was already cached. Codex switched the probe to `uv sync --offline --locked --no-dev --no-install-project`, installed the built wheel without dependency resolution and executed the sample outside the checkout. The workspace's original executable was also locked by another process, so the mandatory suite was rerun in a separate development environment.
+- The initial installation diagnostic used an editable checkout while source edits were in progress. Codex retained its dependency timings only, preserved the original full-run baseline, and copied each new timed source snapshot into its own directory.
+
+[Build and regression evidence](BUILD_OPTIMIZATION.md)
+
+## Submission audit corrections
+
+The original Codex-authored dashboard presented its initial held-out report under a generic local-model label. Its empty state directed users to an evaluation command whose normal output was outside the bundled report path. The audit traced both issues to the fixed file paths in `/v1/reports/experiments`. The dashboard now names the historical report, projects the Phase 6 retrospective comparison and gives the correct repository-root instruction when reports are absent. It also names the hosted review status accurately. The former label read “Semantic evaluation not requested” even when local scoring produced a semantic violation. Chrome checks matched both evaluation sources and all six historical benchmarks to their JSON. The first Codex browser probe looked for live deterministic alerts in semantic provisional history. The corrected probe checked the cursor feed while the call was open and reserved the provisional-history check for the multi-turn case. The audit made zero hosted requests. [Browser evidence](../reports/evaluation/submission-dashboard.json)
+
+## Phase 7 preparation
+
+The earlier Codex-authored freeze omitted `evaluation.py`, even though the candidate runner imports its scoring functions through `phase3.py`. The Phase 7 record adds the file's digest and the candidate guide checks the full evaluator source tree against the frozen revision. Codex prepared the format and procedure, verified the existing runner on historical fixtures, and made zero hosted requests. The candidate authors the final conversations and labels. [Freeze record](../data/evaluation/phase7-freeze.json)
 
 ## Phase 6 corrections
 

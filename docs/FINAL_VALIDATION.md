@@ -1,5 +1,9 @@
 # Final validation
 
+The [submission compliance audit](SUBMISSION_COMPLIANCE.md) contains the latest assessment outcome. The build follow-up completed the documented local command in **24.59 s** and **28.76 s** from empty dependency caches and absent environments, including downloads and project build. All **124** mandatory tests passed. The established model's decision and evidence parity, package checks, dashboard checks and Docker timings are recorded with the cold-start conditions. The phase measurements below are historical. [Build verification](BUILD_OPTIMIZATION.md)
+
+The [Phase 7 candidate guide](EVALUATION.md#phase-7-candidate-guide) records the prospective independent evaluation protocol and freeze. The human-authored cohort is pending.
+
 ## Phase 6 release evidence
 
 **Hosted-primary remains experimental.** The Groq smoke exercised live provider configuration and invalid evidence handling. Independent semantic evaluation is pending. The established credential-free profile is the assessment default. [Hosted experiment](HOSTED_PRIMARY_EVALUATION.md)

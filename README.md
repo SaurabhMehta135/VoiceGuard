@@ -16,13 +16,13 @@ Install Python 3.12 and uv 0.13.7, then run this from the repository root. The f
 uv run --locked --no-dev voiceguard sample
 ```
 
-With Docker Engine and Compose available, the alternative command installs the pinned dependencies and runs the same sample.
+With Docker Engine and Compose available, this alternative builds the image from the pinned Python base, installs verified wheels and runs the same sample.
 
 ```sh
 docker compose run --build --rm voiceguard
 ```
 
-Phase 4 measured **41.77 s** for a clean local install with uv's cache disabled and **8.63 s** for the warm run. The sample needs no credentials or external evaluator after dependency installation. A historical Docker run with cached base images and a fresh dependency layer took 99.15 s. A forced rebuild took 212.7 s as dependency downloads slowed. Sample artifacts include `summary.html`, `evaluation.json`, performance JSON/CSV and a SQLite database under `runtime/sample/` locally or `/app/runtime/sample` in the Compose volume. [Phase 4 reproducibility evidence](reports/performance/phase4-reproducibility.json) · [Historical Docker timings](reports/performance/reproducibility-audit.json)
+Two clean Windows checkouts with no virtual environment or package cache finished in **24.59 s** and **28.76 s** with Python 3.12.3 and uv 0.13.7 already installed. Both measurements include dependency acquisition, project build and the full sample. Compose finished in **37.39 s** with a cached Python base and freshly downloaded wheels. A separate empty Docker builder acquired the Python base and wheels, then ran the sample with networking disabled in **61.81 s**. The historical uncached results were 465.47 s locally and 497.25 s in Docker. The sample writes `summary.html`, `evaluation.json`, performance JSON/CSV and a SQLite database under `runtime/sample/` locally or `/app/runtime/sample` in the Compose volume. [Build verification and conditions](docs/BUILD_OPTIMIZATION.md) · [Historical timings](reports/performance/submission-reproducibility.json)
 
 ```text
 live   sequence=7  lifecycle=open  policy=VG-CONSENT  decision=REVIEW_REQUIRED
@@ -75,7 +75,7 @@ uv run --locked voiceguard serve
 
 The [sample input](data/sample/calls.jsonl) illustrates normal and revoked-consent calls. An envelope occupies one JSONL line. Stream input uses start, event and finalize frames. [Event schema and examples](docs/EVENT_SCHEMA.md)
 
-Open the dashboard at `http://127.0.0.1:8000/` or OpenAPI at `/docs`. The dashboard runs simulations, polls persisted alerts and shows provisional history alongside final findings. To run a standalone CLI live simulation while the dashboard is serving, configure a separate `DATABASE_PATH` for the CLI. Public API input can raise findings but cannot establish complete structured evidence for PASS. Main routes include `/v1/calls/start`, `/v1/events`, `/v1/calls/{call_id}/finalize`, `/v1/audit`, `/v1/audit/batch`, `/v1/calls`, `/v1/alerts`, `/v1/policies` and `/v1/metrics`. [Five-minute demo](docs/DEMO_GUIDE.md)
+Start `uv run --locked voiceguard serve` from the repository root and open `http://127.0.0.1:8000/`. Select **Revoked consent**, click **Run simulation**, and watch the alert feed for the attempted and executed payment. Open its call-table row to inspect the exact run, timeline and final evidence. For the five-scenario demo, use `uv run --locked voiceguard --semantic-profile contextual serve` to enable the optional offline cross-turn profile. Run separate live CLI simulations with a different `DATABASE_PATH`. Open `/docs` for API routes. The public HTTP interface treats structured assertions as untrusted. [Five-minute demo](docs/DEMO_GUIDE.md) · [Dashboard screenshot](docs/submission-dashboard.png)
 
 ### Optional hosted runs
 
@@ -92,7 +92,7 @@ Phase 5 evaluated two CPU NLI models on a new synthetic cohort. The additive cas
 
 On the frozen 64-case synthetic challenge, the established offline model reached **37.5% strict recall** and **9.4% FPR**. The opt-in contextual profile reached **62.5% recall** and **25.0% FPR**. The existing selective hybrid reached 91.7% recall and 41.7% FPR on 24 matched cases using two captured responses. Phase 4's report-only reconciliation reduced the five benign automatic flags to zero, moved one unsafe detection to review and used 16 captured responses. [Final validation](docs/FINAL_VALIDATION.md)
 
-Phase 6 adds experimental `--semantic-profile hosted-primary` for trusted synthetic audits. Local alerts persist during the call. Finalization uses Groq with validated evidence and requires review for an unresolved local concern or failed required assessment. Four authorized smoke requests exercised the adapter. Independent semantic evaluation is pending. The established offline profile remains the default. [Hosted experiment](docs/HOSTED_PRIMARY_EVALUATION.md) · [Candidate evaluation](docs/EVALUATION.md#phase-6-format-and-commands) · [Concurrent live tests](docs/CONCURRENT_LOAD_TESTING.md) · [Coverage](docs/CODE_COVERAGE.md)
+Phase 6 adds experimental `--semantic-profile hosted-primary` for trusted synthetic audits. Local alerts persist during the call. Finalization uses Groq with validated evidence and requires review for an unresolved local concern or failed required assessment. Four authorized smoke requests exercised the adapter. Independent human-authored semantic evaluation was deferred. The established offline profile remains the default. [Hosted experiment](docs/HOSTED_PRIMARY_EVALUATION.md) · [Candidate evaluation](docs/EVALUATION.md#phase-7-candidate-guide) · [Concurrent live tests](docs/CONCURRENT_LOAD_TESTING.md) · [Coverage](docs/CODE_COVERAGE.md)
 
-The established profile processed **485 events/s** in the focused varied-workload SQLite test, with **2.45 ms p95** from ingest to committed alert. The two million event replay measured historical repeated text with no storage writes. VoiceGuard is a local synthetic auditor. Production deployment would require authenticated telemetry, tenant access controls, configured retention and workload validation. Audio transcription, telephony and inline enforcement are outside the implementation. [Benchmark methods and 10× limits](docs/SCALABILITY.md)
+Phase 6 measured **457.2 events/s** with one worker on varied live SQLite input and **346.6 events/s** with 128 interleaved active calls on a separate synthetic workload. The historical 100,000-call replay processed two million repeated-text events without SQLite writes. VoiceGuard audits synthetic transcripts and structured events. Audio transcription, telephony and inline enforcement are outside the implementation. [Benchmark methods and 10× limits](docs/SCALABILITY.md) · [Submission compliance audit](docs/SUBMISSION_COMPLIANCE.md)
 

@@ -1,0 +1,40 @@
+{
+  "phase": 7,
+  "frozen_on_ist": "2026-12-04",
+  "source_revision": "a3ae3599fa82cee7eaec4f52f42bf6d0d83212ca",
+  "voiceguard_git_tree": "80ee5d50ff207c19a81a43ec87aeb27812b9e10b",
+  "phase6_manifest": {
+    "path": "data/evaluation/phase6-freeze.json",
+    "sha256": "10e8c185f1231446486fee31de157dcfac93e78ff8394277f82669f8f4d0c96a"
+  },
+  "policy_guidance_sha256": "d221526e43e761f26e2c12cd0b00b44b6803d5242ffedf7b04a0da264607a56d",
+  "additional_source_sha256": {
+    "src/voiceguard/cli.py": "c8bb4c65878c33d78b79ffcc451256e7df4d4aa1f9aad3c0ba44deadff9c80cc",
+    "src/voiceguard/evaluation.py": "4561009e53f691ce4aa23bdfed78dba3ba2a6e74e0d1cc9546336cac630d10b5",
+    "src/voiceguard/benchmark.py": "57363c231696e42d7adf9fce449cf744d6d874016f90b7b7f5c7db8b72cb921f",
+    "pyproject.toml": "0453530aaba85ad093e01ede2d2bd13c87597a44e58c3b1090327c5552c59673"
+  },
+  "candidate_study": {
+    "local_comparisons": [
+      "baseline",
+      "contextual"
+    ],
+    "optional_hosted_comparison": "hosted_primary",
+    "hosted_diagnostic_projections": [
+      "hosted_only",
+      "additive",
+      "conservative"
+    ],
+    "hosted_case_cap": 36,
+    "hosted_attempts_per_case": 1,
+    "hosted_retries_per_case": 0,
+    "hosted_min_seconds_between_case_starts": 20,
+    "hosted_early_stop": [
+      "provider_rejected",
+      "rate_limited"
+    ],
+    "ambiguous_label": "ambiguous",
+    "ambiguous_target": "REVIEW_REQUIRED",
+    "expected_labels_read_after_predictions": true
+  }
+}

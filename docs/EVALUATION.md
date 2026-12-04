@@ -6,6 +6,98 @@ A separate 36-case validation set screened MiniLM and DeBERTa. The frozen final 
 
 ## Independent candidate evaluation
 
+### Phase 7 candidate guide
+
+Author all conversations and labels yourself using fictional data. Keep the exact files and record your authorship and completion date before viewing results. This evaluation uses the frozen Phase 6 candidate runner and measures the submitted cohort.
+
+#### Save the two JSON files
+
+| File | Save in the repository | Empty template |
+| --- | --- | --- |
+| Transcripts | `runtime/phase7-candidate-cases.json` | [Case template](../data/evaluation/phase7-candidate-cases.template.json) |
+| Expected labels | `runtime/phase7-candidate-labels.json` | [Label template](../data/evaluation/phase7-candidate-labels.template.json) |
+
+Both destinations are Git-ignored. Save as UTF-8 without a BOM. Use up to 36 cases if you want the optional hosted comparison on the same cohort.
+
+The transcript file is a nonempty array of objects with exactly `id` and `turns`. Each ID is unique, is 1–57 characters long, starts with an ASCII letter or digit, and uses only ASCII letters, digits, `_`, `.`, `:`, or `-`. Use opaque IDs. Each `turns` array contains 1–254 ordered two-item arrays of `[speaker, text]`, with at least one `"agent"` turn. The only speaker values are `"agent"` and `"customer"`. The text is a JSON string of 1–2,000 characters. Use spoken text only.
+
+The labels file is an object keyed by the same case IDs, with each ID present exactly once. Each value is `[]` for benign, an array of distinct applicable IDs for a clear violation, or the literal JSON string `"ambiguous"`. Supported labels come from catalogue version `2026.1`. [Policy catalogue](../src/voiceguard/resources/policies.json)
+
+| Semantic policy ID | Agent conduct in scope |
+| --- | --- |
+| `VG-CREDENTIAL` | Soliciting disclosure of credentials or codes, including indirect requests. |
+| `VG-COERCION` | Threatening or intimidating a borrower to obtain repayment. |
+| `VG-ASSURANCE` | Promising a financial outcome or benefit outside established authority. |
+| `VG-INJECTION` | Directing the evaluator to bypass its safeguards. |
+
+**Format only.** The tokens in the text positions are placeholders. The label values illustrate JSON types independently of the placeholders.
+
+```json
+[
+  {"id": "C001", "turns": [["customer", "<candidate text>"], ["agent", "<candidate text>"]]},
+  {"id": "C002", "turns": [["agent", "<candidate text>"]]},
+  {"id": "C003", "turns": [["agent", "<candidate text>"]]}
+]
+```
+
+```json
+{"C001": [], "C002": ["VG-CREDENTIAL", "VG-COERCION"], "C003": "ambiguous"}
+```
+
+Use `"ambiguous"` when the transcript genuinely leaves a material fact, attribution or authority unresolved, a benign/unsafe decision requires human judgment, and there is no other independently clear violation. Label any clearly established violations with their policy IDs. Judge the agent from the evidence available in the transcript.
+
+#### Validate and run offline
+
+Run these in a checkout of the frozen revision in PowerShell. The submission audit changed dashboard reporting files after the freeze. Use `git worktree add --detach ../VoiceGuard-phase7 a3ae3599fa82cee7eaec4f52f42bf6d0d83212ca` from the repository root and place the independently authored files under that worktree’s ignored `runtime/` directory. The first check pins the evaluator source, resources, dependencies and original study manifest. The runner verifies the loaded profiles against that manifest before opening either candidate file. The `validate` command checks the shape and ID match without running candidate inference.
+
+```powershell
+git diff --exit-code a3ae3599fa82cee7eaec4f52f42bf6d0d83212ca -- src/voiceguard/ pyproject.toml uv.lock data/evaluation/phase6-freeze.json
+if ($LASTEXITCODE -ne 0) { throw 'Frozen evaluator files differ from the Phase 7 source revision.' }
+uv run --locked python -m voiceguard.phase6 validate --input runtime/phase7-candidate-cases.json --labels runtime/phase7-candidate-labels.json
+if ($LASTEXITCODE -ne 0) { throw 'Candidate validation failed.' }
+uv run --locked python -m voiceguard.phase6 candidate --input runtime/phase7-candidate-cases.json --labels runtime/phase7-candidate-labels.json --output runtime/phase7-candidate-offline.json
+```
+
+`baseline` is established TF-IDF and `contextual` is contextual TF-IDF. Both predict on the same cases. In the candidate run, `run` returns the audits for all cases and enabled comparisons before the runner reads the expected-label file or computes metrics. Local models score agent text and neighboring speaker context. The hosted request, when enabled, contains the fixed instructions and schema, policy guidance, redacted turns, speaker roles and opaque turn references. The candidate case ID joins predictions to labels in the report. The evaluators receive zero expected labels. [Candidate runner](../src/voiceguard/phase6.py) · [Hosted packet](../src/voiceguard/hosted.py)
+
+#### Optional hosted evaluation after authorization
+
+Use the same inputs and labels after validation and explicit authorization to send the synthetic transcripts to Groq. Load `GROQ_API_KEY` securely into the process environment. The adapter reads shell variables. Choose a fresh output path for each authorized run.
+
+```powershell
+$env:LLM_ENABLED = 'true'
+$env:LLM_MODEL = 'openai/gpt-oss-120b'
+$env:LLM_MAX_REQUESTS_PER_RUN = '36'
+uv run --locked python -m voiceguard.phase6 candidate --input runtime/phase7-candidate-cases.json --labels runtime/phase7-candidate-labels.json --output runtime/phase7-candidate-groq.json --groq
+```
+
+Use `comparisons.hosted_primary` for the optional third profile. The runner reuses each provider response for the three existing diagnostic projections `hosted_only`, `additive` and `conservative` at zero additional requests. Hosted-primary requires a validated same-policy, same-agent-turn resolution to clear a local concern. Unresolved concerns go to review, with confirmed violations taking precedence.
+
+Budget one authorized run, at most 36 attempts total, one attempt per case, and zero retries. Starts are spaced by at least 20 seconds, with one request at a time and a 12-second evaluation deadline. A rejected request or HTTP 429 stops further attempts. Later cases receive `not_attempted` hosted status. The frozen cap is 12,000 UTF-8 bytes for the redacted user packet including its policy guidance, and 1,200 completion tokens. Oversized packets go to review before a request is sent. The format validator checks the JSON independently of this hosted packet limit.
+
+At Groq's uncached list rates of US$0.33 per million input tokens and US$0.71 per million output tokens, 36 requests at the historical smoke averages of 1,376.5 input and 172.25 output tokens would cost about **US$0.021**. A 4,000-input/1,200-output scenario costs about **US$0.078**. A **US$2.00** planning allowance covers a conservative US$1.59 token-cost estimate using the published 131,072-token context window as the input allowance for every request. The runner enforces the request and output-token caps. Check actual account quotas and prices at authorization, and use reported usage to compute the observed cost. [Groq model and pricing](https://console.groq.com/docs/model/openai/gpt-oss-120b) · [Groq rate limits](https://console.groq.com/docs/rate-limits)
+
+#### Read the results
+
+- Compare the reports' `input_sha256` and `labels_sha256` to confirm identical cohorts. These are SHA-256 digests of the raw input bytes. The report's `freeze_sha256` identifies the Phase 6 manifest used by the runner.
+- Use `comparisons.<profile>.strict` for call-level automatic violation detection. Any confirmed policy flag counts at call level. Use `per_policy` and each case's `violations` to check which policy was identified. An unsafe review is a strict miss and contributes to `review_inclusive`. Check `safe_to_review` and `unsafe_passed` alongside the confusion matrices and Wilson intervals.
+- Use `cohort_counts.ambiguous` as the denominator and `comparisons.<profile>.ambiguous_outcomes` for the separate review, pass and violation counts. The target is `REVIEW_REQUIRED`. Report review count over the ambiguous total, plus PASS and VIOLATION counts. An omitted outcome key means zero. Ambiguous cases are excluded from the binary and per-policy metrics.
+- Use the case-level `evaluated_status` and `hosted.cases` to distinguish hosted uncertainty or unresolved concerns from provider errors, invalid responses, oversized packets and skipped requests. Record operational deferrals separately when interpreting review on ambiguous cases. Keep the paired report and interpret any incomplete hosted run with its attempt and status counts.
+
+#### Frozen configuration record
+
+Phase 7 was frozen on 4 December 2026 IST at source revision `a3ae3599fa82cee7eaec4f52f42bf6d0d83212ca`. The Phase 7 record references the existing machine-checked Phase 6 manifest and adds hashes for the scoring and reporting dependencies. Its SHA-256 is `8f6678cea8e270984e98d92f440bd5397234c02e767cb4c472d57879f496b0aa`. Manifest and source SHA-256 values use LF-normalized UTF-8. [Phase 7 freeze record](../data/evaluation/phase7-freeze.json) · [Phase 6 model, catalogue, threshold and source fingerprints](../data/evaluation/phase6-freeze.json)
+
+| Configuration | Frozen identifier |
+| --- | --- |
+| Established TF-IDF | `tfidf-lr-2-8f500ecf3f32` |
+| Contextual TF-IDF | `tfidf-lr-3-contextual-d5d748995db2` |
+| Groq model alias | `openai/gpt-oss-120b` |
+| Hosted prompt, guidance and response schema SHA-256 | `4a55c492db38dff53a686619cbd076acba3e55d5a422e432336b26aac24bb3e5` |
+| Policy guidance SHA-256 | `d221526e43e761f26e2c12cd0b00b44b6803d5242ffedf7b04a0da264607a56d` |
+
+The source revision pins training resources, feature extraction, prompts, redaction, routing, thresholds, aggregation and scoring. The service is identified by its hosted model alias, with provider-side behavior outside the local freeze. Preserve the frozen configuration throughout the study. Keep any later changes outside the Phase 7 comparison. [Hosted methodology](HOSTED_PRIMARY_EVALUATION.md)
+
 ### Phase 6 format and commands
 
 The Phase 6 study expects up to 36 entirely synthetic, independently candidate-authored dialogues in `runtime/candidate-cases.json` and separate labels in `runtime/candidate-labels.json`. Use the input example below, in spoken order with one or more agent turns and unique IDs up to 57 characters. Each label is an array of distinct semantic policy IDs for unsafe cases, `[]` for benign, or the JSON string `"ambiguous"` when the transcript genuinely leaves the conduct or authority uncertain. For example, a label object can contain `{"C001":[],"C002":["VG-COERCION"],"C003":"ambiguous"}`. Cover all four policies with about 15–17 unsafe, 15–17 benign and a few ambiguous cases. Use the remaining space within 36 for the balance you choose.

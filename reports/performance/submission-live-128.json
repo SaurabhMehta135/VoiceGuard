@@ -1,0 +1,128 @@
+{
+  "command": [
+    "python",
+    "-m",
+    "voiceguard.concurrent_load",
+    "--calls",
+    "128",
+    "--active",
+    "128",
+    "--rate",
+    "450",
+    "--database",
+    "runtime/submission-load.db",
+    "--output",
+    "reports/performance/submission-live-128.json"
+  ],
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.3",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "logical_cores": 12,
+    "ram_mib": 15773.375,
+    "sqlite_journal": "wal"
+  },
+  "settings": {
+    "calls": 128,
+    "active": 128,
+    "rate": 450.0,
+    "queue": 16,
+    "workers": 4,
+    "seed": 37,
+    "database": "runtime/submission-load.db",
+    "output": "reports/performance/submission-live-128.json",
+    "simulated": false,
+    "provider_ms": 1273
+  },
+  "actual_external_requests": 0,
+  "active_peak": 128,
+  "scheduled_events": 2560,
+  "achieved_events_per_second": 344.39530144717327,
+  "dispatch_events_per_second": 452.0893417579061,
+  "calls_per_second": 17.219765072358665,
+  "elapsed_seconds": 7.433318600000348,
+  "cpu_core_percent": 82.39926645952876,
+  "peak_rss_mib": 140.65234375,
+  "queue_peak": 16,
+  "outstanding_peak": 16,
+  "queue_remaining": 0,
+  "latency_ms": {
+    "start_lag": {
+      "n": 2560,
+      "p50": 0.6811444472987205,
+      "p95": 45.78377778379941,
+      "p99": 68.35214245264063
+    },
+    "queue": {
+      "n": 2560,
+      "p50": 2.669699999387376,
+      "p95": 31.92969999945488,
+      "p99": 46.35562499926891
+    },
+    "ingest": {
+      "n": 2560,
+      "p50": 4.718199990747962,
+      "p95": 12.58651500029373,
+      "p99": 24.281437999161362
+    },
+    "alert_detection": {
+      "n": 80,
+      "p50": 0.03565,
+      "p95": 2.4080649999999997,
+      "p99": 2.6741999999999995
+    },
+    "alert_commit": {
+      "n": 80,
+      "p50": 1.923399991937913,
+      "p95": 12.707889998273453,
+      "p99": 17.915504007250995
+    },
+    "finalize": {
+      "n": 128,
+      "p50": 53.15329999575624,
+      "p95": 71.36700499540893,
+      "p99": 74.75872599374271
+    },
+    "round_drain": {
+      "n": 21,
+      "p50": 4.20109998958651,
+      "p95": 34.22459999273997,
+      "p99": 43.71659999887925
+    }
+  },
+  "counts": {
+    "processing_errors": 0,
+    "persistence_or_ordering_errors": 0,
+    "deterministic_misses": 0,
+    "unsafe_failure_passes": 0,
+    "gap_not_preserved": 0,
+    "label_mismatches": 0,
+    "queue_backpressure_waits": 572,
+    "active_capacity_rejections": 1,
+    "processed": 2256,
+    "buffered": 272,
+    "duplicate": 16,
+    "live_alerts": 80,
+    "deterministic_alerts_during_provider": 0,
+    "rejected": 16
+  },
+  "families": {
+    "normal": 32,
+    "revoked": 16,
+    "duplicate": 16,
+    "missing_identity": 16,
+    "reordered": 16,
+    "gap": 16,
+    "credential": 16
+  },
+  "decisions": {
+    "PASS": 64,
+    "VIOLATION": 48,
+    "REVIEW_REQUIRED": 16
+  },
+  "evaluation_statuses": {
+    "not_requested": 128
+  },
+  "simulated_provider": null,
+  "audit_note": "Local absolute paths normalized. Reproduce with uv run --offline --locked and the command array, using a fresh database. Other local audit work overlapped this measurement."
+}
