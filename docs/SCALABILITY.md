@@ -1,5 +1,25 @@
 # Scalability and benchmark results
 
+## Phase 4 focused regression
+
+Three sequential single-worker runs used Windows 11 build 26300, Ryzen 5 5600H, 12 logical CPUs, 15.4 GiB RAM, CPython 3.12.3 and uv 0.13.7. Each synthetic call had 20 events. The varied generator uses seed 37 and adds synthetic transcript variation. Timings include case generation and exclude model initialization. SQLite live tests use new databases and the real event-by-event commit path. The offline replay has no SQLite writes. Hosted requests were zero.
+
+| Condition | Events | Elapsed | Events/s | p95 call | p95 live alert commit | Peak RSS | Peak queue |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Established, varied offline replay | 20,000 | 14.94 s | 1,338 | 17.22 ms | — | 128.8 MiB | 1 |
+| Established, varied live SQLite | 5,000 | 10.31 s | 485 | 52.46 ms | 2.45 ms | 131.4 MiB | 1 |
+| Contextual, varied live SQLite | 5,000 | 13.17 s | 380 | 67.89 ms | 3.74 ms | 132.6 MiB | 1 |
+
+Every received event was processed with zero processing errors, gaps or rejects. Benchmark disposition mismatches against the simulator labels were 7/1,000, 5/250 and 58/250 respectively. The models and safety path were unchanged. The comparable Phase 3 live measurements were 468 and 341 events/s with 2.49 and 4.74 ms p95 alert commit. Single-run differences reflect run variability. [Established offline JSON](../reports/performance/phase4-default-1000-varied.json) · [Established live JSON](../reports/performance/phase4-default-250-live-varied.json) · [Contextual live JSON](../reports/performance/phase4-contextual-250-live-varied.json)
+
+```sh
+uv run --locked voiceguard benchmark --calls 1000 --mode hybrid --transcript-mix varied --output reports/performance/phase4-default-1000-varied
+uv run --locked voiceguard benchmark --calls 250 --mode live --prevalence 0.25 --transcript-mix varied --database runtime/phase4-default-live.db --output reports/performance/phase4-default-250-live-varied
+uv run --locked voiceguard --semantic-profile contextual benchmark --calls 250 --mode live --prevalence 0.25 --transcript-mix varied --database runtime/phase4-contextual-live.db --output reports/performance/phase4-contextual-250-live-varied
+```
+
+Use fresh DB paths and output prefixes for independent reruns. The earlier 100,000-call replay represents repeated text and a warm model cache. No new full-scale replay was needed because Phase 4 leaves runtime scoring, routing and persistence intact. Historical hosted p95 of 1.45 s measures post-call completions on 24 synthetic cases. Default hosted limits are two in-flight requests, two attempts per call including retry, a 12 s deadline and 25 attempts per run. Ingest runs local checks and commits alerts without hosted inference. Finalization can hold that call's lock while waiting for the bounded provider path. For the example 10× workload, the assumed peak is 2,315 events/s, about 4.8× the established live throughput. Batch durability and partitioning would need new measurements. [Historical benchmarks and load model](#phase-3-benchmarks)
+
 At 100,000 calls/day, the mean rate is 1.157 calls/s. With 20 events/call that is about 2 million events/day or 23.15 events/s. A 10× peak multiplier implies 11.57 calls/s and 231.5 events/s. These rates are simulation assumptions. Ten times the daily volume and the same peak multiplier would imply 2,315 events/s at peak.
 
 ## Phase 3 benchmarks

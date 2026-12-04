@@ -1,0 +1,8 @@
+{
+  "freeze_sha256": "fc28f6a6b75616abc38a43ebc6893920a73d888355183fc89bcd06f30d5ed989",
+  "status": "withheld_profile_mismatch",
+  "historical_attempts": 20,
+  "capture_profile": "groq-ebdfd3d92481",
+  "required_profile": "groq-877ae48f1276",
+  "new_external_requests": 0
+}

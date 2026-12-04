@@ -41,6 +41,8 @@ TF-IDF represents words and character fragments as numbers. Terms occurring ofte
 
 Try `uv run --locked voiceguard --semantic-profile contextual sample --output runtime/contextual-sample` to compare the validation-selected experimental model offline. It uses the same authorization rules and improves synthetic recall, with more false alarms. The established profile remains the default. The Phase 3 benchmark puts the two local profiles and the hosted captures on matched cases. [Reproduction commands](EVALUATION.md)
 
+An automatic local semantic violation is a score above the full-call cutoff. Its basis is a model prediction. A trusted unauthorized tool execution violates a concrete precondition in the reducer. In the current runtime, hosted claims can add evidence. They cannot grant permissions or remove a finding. Phase 4 replayed a manual-review alternative on recorded synthetic responses and measured one lost automatic unsafe detection. That rule is confined to the experiment. Follow the multi-turn row in the demo to see provisional and final records side by side. [Demo](DEMO_GUIDE.md) · [Final validation](FINAL_VALIDATION.md)
+
 ## Why concurrency stays bounded
 
 Calls own their own state. Live changes to one call use a shared per-call lock. `bounded_map` limits outstanding futures and waits for a result at capacity. That pressure reaches the producer and limits memory usage. Profile-level replay locking and SQLite uniqueness constraints guard retries. A failed transaction leaves the previous live snapshot usable.

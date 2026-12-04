@@ -1,0 +1,128 @@
+{
+  "source": "Byte-verified copy of tracked and nonignored Phase 4 files. Fresh virtual environment and runtime; no .env or hosted variables.",
+  "machine": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+    "logical_cpus": 12,
+    "ram_mib": 15773.375,
+    "python": "3.12.3",
+    "uv": "uv 0.13.7 (316c827e0 2026-11-03 x86_64-pc-windows-msvc)"
+  },
+  "snapshot_source_sha256": {
+    "src/voiceguard/phase4.py": "524c1739012c83bcbe123a17e83962e912c66f57f2c5df86f5eceb2453ac3eea",
+    "pyproject.toml": "2019b89dfc8c59de64e019eef8f2f6e713e9b14a2827e46de5514e3846b7b9f0",
+    "src/voiceguard/__init__.py": "28c6b954d4f804bfbaf1a08d6ccf90211390df4b6f7dd672ac929eba0f0084a2",
+    "src/voiceguard/__main__.py": "3129adff95e0f38b87ab34cddfc27082c7892bcaec267ff5d40f160fdf55b44a",
+    "src/voiceguard/api.py": "234f9fc4ecc097f2c20595ff4b4d3c4d032a70fe7645b38e1c2fb3e0ae4958a2",
+    "src/voiceguard/benchmark.py": "014871b75db5620d5cbbb4dcec1464761977bb81305f82527d12cf6c0482e01d",
+    "src/voiceguard/cli.py": "84408b2b144c9325085eb53868a32b1edc12cf76cf12ce08d7507a6b9b479323",
+    "src/voiceguard/config.py": "ba95a23915286a39f35d4720f32ee582d4f21849d650f5a475a83f7623251413",
+    "src/voiceguard/dashboard/dashboard.js": "e6b2cef7c8752398a57eec253644246d333e04840cda23244277e462a5276531",
+    "src/voiceguard/dashboard/index.html": "a3ba5d0659f4558d444e06808b7142aba387f92491a48128cbc695b0bb3487af",
+    "src/voiceguard/dashboard/styles.css": "ec83f6df0c9916654d6d4d71c48fe5f2e464d19e6a2b15e85719dc86e214c634",
+    "src/voiceguard/engine.py": "d3f1f0b4e86bb8efc701623e13ef170ccf63695a74a7c410e36410333a77ab24",
+    "src/voiceguard/evaluation.py": "4561009e53f691ce4aa23bdfed78dba3ba2a6e74e0d1cc9546336cac630d10b5",
+    "src/voiceguard/hosted.py": "965485842076d50e53d7a9827f526066f2f5bd21f70461b6d395ac6eab9b6782",
+    "src/voiceguard/phase3.py": "4feeedf96236a864d733a4ba480fb1218308f44533604d87edfa482b7719dc0e",
+    "src/voiceguard/phase3_data.py": "b70b464d8e4ab6f21a2d4c524cf7902a519d8f7d4d0ee6af0c5beec7a891096e",
+    "src/voiceguard/policy.py": "dfa9cd79191c5c50e431dab3f5d211daabd7e79a5829785922a5fa0fbf0e7769",
+    "src/voiceguard/privacy.py": "b10a370b059eeb10da1782f6e6c195bd0e4dc84c92496f0697289882134ae48b",
+    "src/voiceguard/resources/challenge.json": "27b20d8f76c4a44667476542fecacadfd8eee53ff13a172a9e4ad0c8e3b0670d",
+    "src/voiceguard/resources/heldout.json": "5b95c55230d8a646f3746e5ac4db2fea3b0c247999055a03ccf78649a497a908",
+    "src/voiceguard/resources/phase3_training.json": "0de282f4d51273e2b1c724b3236fb9319c2665d33fbd763fabf60b75d9ab888b",
+    "src/voiceguard/resources/policies.json": "3e7b596fb68b7b268d4a68d213a17570469a97309f236c327122a085460737bb",
+    "src/voiceguard/resources/training.json": "5c09be6c45823639625ee81ad761d4a5c9be3c2fe4ec9bb012e4dc7b5691e16f",
+    "src/voiceguard/resources/validation.json": "1f0a2ddb8c4648be9da10f67eae35be1a97916a14e7ae700e5629013b5c126ad",
+    "src/voiceguard/schemas.py": "5b573456959ed1da560c7075eb03b6323a20c83d305286a51e32d18d54ed394c",
+    "src/voiceguard/semantic.py": "9d9e67249df6b7542668cc5d33ded2099b9f082c15d6da713fc6a5958c12009a",
+    "src/voiceguard/service.py": "394b6235770543000af0516f2f1471cd38de795609999272918e47e6c381742c",
+    "src/voiceguard/simulator.py": "dfa6d2db7a584e688406475b5f6d8b77ed4bcd5cbf677c31f3e8c5b5e7eeac98",
+    "src/voiceguard/storage.py": "08f5d3144b98aa2cc64d5ac8376c4c7e5eead768a0d06b09891bdd3cb6a048c8",
+    "uv.lock": "b222985d5671d3f3ba6970c9cce20fc5f35c5281e3b5d9fd017e7c58090f7fef"
+  },
+  "sample": [
+    {
+      "condition": "fresh, no cache",
+      "command": "uv run --locked --no-dev voiceguard sample",
+      "environment": {
+        "UV_NO_CACHE": "1",
+        "UV_LINK_MODE": "copy"
+      },
+      "wall_seconds": 41.76527720000013,
+      "exit_code": 0,
+      "engine_seconds": 6.427828699999736,
+      "offline": true,
+      "replay": "PASS",
+      "live": "VIOLATION",
+      "confirmed_violation_sequence_while_open": 8,
+      "sample_artifacts": [
+        "cases.jsonl",
+        "evaluation.json",
+        "sample-performance.csv",
+        "sample-performance.json",
+        "sample.db",
+        "sample.db.live-lock",
+        "summary.html"
+      ]
+    },
+    {
+      "condition": "warm existing environment",
+      "command": "uv run --locked --no-dev voiceguard sample",
+      "environment": {
+        "UV_LINK_MODE": "copy"
+      },
+      "wall_seconds": 8.634310800000094,
+      "exit_code": 0,
+      "engine_seconds": 6.398480200001359,
+      "offline": true,
+      "replay": "PASS",
+      "live": "VIOLATION",
+      "confirmed_violation_sequence_while_open": 8,
+      "sample_artifacts": [
+        "cases.jsonl",
+        "evaluation.json",
+        "sample-performance.csv",
+        "sample-performance.json",
+        "sample.db",
+        "sample.db.live-lock",
+        "summary.html"
+      ]
+    }
+  ],
+  "docker": {
+    "command": "docker compose -p voiceguard-phase4 run --build --rm voiceguard",
+    "condition": "Cached image and uv packages, rebuilt dependency installation step, new Compose runtime volume",
+    "engine": "29.10.1",
+    "compose": "5.8.1",
+    "container_python": "3.12.12",
+    "wall_seconds": 19.9007072,
+    "dependency_build_step_seconds": 1.4,
+    "sample_engine_seconds": 5.961261674,
+    "exit_code": 0,
+    "offline": true,
+    "replay": "PASS",
+    "live": "VIOLATION",
+    "confirmed_violation_sequence_while_open": 8
+  },
+  "docker_final_warm": {
+    "command": "docker compose -p voiceguard-phase4 run --build --rm voiceguard",
+    "condition": "Cached image layers and existing Compose volume after the final ignore-rule edit",
+    "wall_seconds": 12.9105866,
+    "sample_engine_seconds": 6.437617305,
+    "exit_code": 0,
+    "offline": true,
+    "replay": "PASS",
+    "live": "VIOLATION",
+    "confirmed_violation_sequence_while_open": 8
+  },
+  "checks": {
+    "uv run --locked pytest": "77 passed, 1 Starlette/AnyIO deprecation warning, 15.93 s",
+    "uv run --locked ruff check .": "pass",
+    "uv run --locked ruff format --check .": "pass",
+    "uv lock --check --offline": "pass",
+    "node --check src/voiceguard/dashboard/dashboard.js": "pass",
+    "docker compose config --quiet": "pass",
+    "uv build --offline --out-dir runtime/phase4-build-final": "wheel and source distribution passed package member checks",
+    "uv run --locked voiceguard sample": "exit 0, offline replay PASS, live consent VIOLATION while open at sequence 8"
+  }
+}

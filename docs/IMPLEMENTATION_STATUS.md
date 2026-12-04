@@ -1,5 +1,17 @@
 # Implementation status
 
+## Phase 4, 3 December 2026 IST
+
+| Area | Verified result |
+| --- | --- |
+| Baseline and final checks | 71 tests at entry. 77 final tests passed in 15.93 s with one existing Starlette/AnyIO warning. Ruff lint and format, JavaScript syntax, offline lock check, wheel and sdist checks passed. |
+| Semantic decision | Established offline default and contextual opt-in retained. Replay of 24 compatible historical captures found that routing all local positives without changing aggregation kept all five false positives. Disagreement-to-review removed them, lost one strict unsafe detection and used 16 versus two captures. Zero new provider requests. The validation capture was withheld for incomplete provenance. |
+| Performance | 1,338 events/s for varied offline replay and 485/380 events/s for the established/contextual varied live SQLite runs. Their alert-commit p95 was 2.45/3.74 ms. Zero processing errors and peak RSS under 133 MiB. |
+| Reproducibility and demo | Clean offline install and sample 41.77 s, warm 8.63 s, Docker with cached packages 19.90 s. Chromium verified five dashboard workflows, persisted pre-end alerts and provisional history. Disabled hosted configuration was exercised through the CLI. |
+| Candidate actions | Candidate-authored inputs and labels were absent. The frozen offline evaluation command is ready. Confirm roll identifier, reviewer access, cutoff and SHA convention before approving the final commit. |
+
+[Final validation and compliance](FINAL_VALIDATION.md) · [Demo](DEMO_GUIDE.md) · [Candidate study roadmap](DEFENSE_GUIDE.md#candidate-study-roadmap)
+
 ## Phase 3, 3 December 2026 IST
 
 | Area | Verified result |
@@ -44,11 +56,11 @@ The initial development checks passed with 43 pytest cases, Ruff lint/format, Ja
 
 ## Remaining scope
 
-Live Groq quality and latency require explicit authorization, a supported model and configured credentials. The optional inline authorization gateway, browser microphone, telephony adapter and million-call test are outside the delivery. Production use requires authenticated integrations, configured retention and real-data validation. Low challenge-set recall, the retrospective regression and cache sensitivity remain open.
+Any further live Groq study requires candidate authorization and a request budget. The optional inline authorization gateway, browser microphone, telephony adapter and million-call test are outside the delivery. Production use requires authenticated integrations, configured retention and real-data validation. Low challenge-set recall, the retrospective regression and cache sensitivity remain open.
 
 ## Before submission
 
-The PDF specifies Sunday at 5:00 PM IST. Confirm the intended calendar date, roll number, reviewer repository access and report hash convention with the coordinator. Storing the exact SHA of a commit inside the file that contributes to that same commit is self-referential. Use the coordinator's convention in the file and submit the actual frozen SHA separately. The working audit changes remain uncommitted and unpublished.
+The PDF specifies Sunday at 5:00 PM IST. Confirm the intended calendar date, roll number, reviewer repository access and report hash convention with the coordinator. Storing the exact SHA of a commit inside the file that contributes to that same commit is self-referential. Use the coordinator's convention in the file and submit the actual frozen SHA separately. The Phase 4 edits are uncommitted and unpublished.
 
 ```sh
 git status --short

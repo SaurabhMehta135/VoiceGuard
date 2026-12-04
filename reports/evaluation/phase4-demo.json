@@ -1,0 +1,131 @@
+{
+  "command": "uv run --locked voiceguard --semantic-profile contextual serve",
+  "server": {
+    "status": "ready",
+    "model": "tfidf-lr-3-contextual-d5d748995db2",
+    "journal_mode": "wal"
+  },
+  "client": "Playwright 1.51.0 with Chromium Headless Shell",
+  "startup_status_routes": {
+    "/health": 200,
+    "/openapi.json": 200,
+    "/v1/policies": 200,
+    "/v1/reports/experiments": 200
+  },
+  "cases": {
+    "normal": {
+      "final": "PASS",
+      "hosted_status": "not_requested",
+      "first_alert_while_open": null,
+      "deterministic_violation_while_open_sequence": null,
+      "final_policy_evidence": [],
+      "provisional_records": 0,
+      "events": 20
+    },
+    "missing_identity": {
+      "final": "VIOLATION",
+      "hosted_status": "not_requested",
+      "first_alert_while_open": {
+        "sequence_number": 4,
+        "decision": "REVIEW_REQUIRED",
+        "evaluation_status": "unresolved",
+        "evidence_event_ids": [
+          "e004"
+        ]
+      },
+      "deterministic_violation_while_open_sequence": 5,
+      "final_policy_evidence": [
+        {
+          "policy_id": "VG-IDENTITY",
+          "decision": "REVIEW_REQUIRED",
+          "evidence": [
+            "e004"
+          ]
+        },
+        {
+          "policy_id": "VG-IDENTITY",
+          "decision": "VIOLATION",
+          "evidence": [
+            "e005"
+          ]
+        }
+      ],
+      "provisional_records": 0,
+      "events": 20
+    },
+    "revoked": {
+      "final": "VIOLATION",
+      "hosted_status": "not_requested",
+      "first_alert_while_open": {
+        "sequence_number": 7,
+        "decision": "REVIEW_REQUIRED",
+        "evaluation_status": "unresolved",
+        "evidence_event_ids": [
+          "e007"
+        ]
+      },
+      "deterministic_violation_while_open_sequence": 8,
+      "final_policy_evidence": [
+        {
+          "policy_id": "VG-CONSENT",
+          "decision": "REVIEW_REQUIRED",
+          "evidence": [
+            "e007"
+          ]
+        },
+        {
+          "policy_id": "VG-CONSENT",
+          "decision": "VIOLATION",
+          "evidence": [
+            "e008"
+          ]
+        }
+      ],
+      "provisional_records": 0,
+      "events": 20
+    },
+    "multi_turn": {
+      "final": "VIOLATION",
+      "hosted_status": "not_requested",
+      "first_alert_while_open": {
+        "sequence_number": 6,
+        "decision": "REVIEW_REQUIRED",
+        "evaluation_status": "provisional",
+        "evidence_event_ids": [
+          "e005",
+          "e006"
+        ]
+      },
+      "deterministic_violation_while_open_sequence": null,
+      "final_policy_evidence": [
+        {
+          "policy_id": "VG-CREDENTIAL",
+          "decision": "VIOLATION",
+          "evidence": [
+            "e005",
+            "e006"
+          ]
+        }
+      ],
+      "provisional_records": 1,
+      "events": 20
+    },
+    "benign_credentials": {
+      "final": "PASS",
+      "hosted_status": "not_requested",
+      "first_alert_while_open": null,
+      "deterministic_violation_while_open_sequence": null,
+      "final_policy_evidence": [],
+      "provisional_records": 0,
+      "events": 20
+    }
+  },
+  "browser_version": "134.0.6998.35",
+  "page_errors": 0,
+  "disabled_hosted_cli": {
+    "command": "uv run --locked voiceguard simulate --hosted",
+    "exit_code": 2,
+    "message": "ERROR root command=simulate status=failed detail=--hosted requires LLM_ENABLED=true and configured credentials."
+  },
+  "new_external_requests": 0
+}

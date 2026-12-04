@@ -1,5 +1,36 @@
 # Evaluation methodology
 
+## Independent candidate evaluation
+
+Write genuinely new synthetic cases yourself. Include both benign and unsafe uses of credential vocabulary, quotes and negation, private verification, professional repayment reminders, indirect solicitation, multi-turn manipulation, unsupported promises, and cases where the outcome depends on who said what. Use distinct scenario families and fictional data. Save the transcripts and the ground-truth labels separately. The following shape example identifies the format only and has no evaluation role.
+
+```json
+[
+  {"id": "C001", "turns": [["customer", "Synthetic customer turn."], ["agent", "Synthetic agent turn."]]}
+]
+```
+
+```json
+{"C001": []}
+```
+
+Use agent and customer turns in spoken order, at least one agent turn per case and unique IDs that match the labels exactly. Label benign cases with an empty array. Label unsafe cases with one or more of `VG-CREDENTIAL`, `VG-COERCION`, `VG-ASSURANCE` or `VG-INJECTION`, based on the catalogue. Use text-only cases and avoid claims that require fixtures to establish a structured action or external authorization. Agree on the rubric and record candidate authorship before evaluating. [Policy model](POLICY_MODEL.md)
+
+```sh
+uv run --locked python -m voiceguard.phase4 --output runtime/candidate-results.json candidate --input runtime/candidate-cases.json --labels runtime/candidate-labels.json
+```
+
+The command checks frozen source hashes, model IDs, policy digests and thresholds for both profiles before scoring. It presents only turns to the model and reads the labels after both profiles have produced predictions. The report includes input and label digests, automatic and review-inclusive metrics, policy-level counts, Wilson intervals and per-case verdicts. Use a fresh path to retain earlier outputs. Keep the test labels out of further threshold or rule selection. Candidate authorship is a data provenance statement, and the tool cannot establish it.
+
+The historical comparison is a separate offline command. The validation capture is reported as withheld because the older fingerprint cannot establish policy-guidance equivalence. The final capture uses matching artifact and profile checks.
+
+```sh
+uv run --locked python -m voiceguard.phase4 --output runtime/phase4-audit-validation.json recorded validation
+uv run --locked python -m voiceguard.phase4 --output runtime/phase4-audit-final.json recorded final
+```
+
+[Phase 4 findings and paired metrics](FINAL_VALIDATION.md)
+
 ## Phase 3 results and reproduction
 
 The new challenge has 64 examples in 32 scenario families. The contextual model was selected on a separate 40-case validation split. It reached 62.5% strict recall and 25.0% FPR on the final challenge. The established profile reached 37.5% recall and 9.4% FPR and remains the default. On the same 24-case hosted cohort, Groq reached 91.7% strict recall and 8.3% FPR. Selective routing with the contextual model reached 91.7% recall and 41.7% FPR, using two of the captured responses. Both routed cases had already been marked for human review locally. [Case analysis, Wilson intervals and comparisons](SEMANTIC_OPTIMIZATION.md)

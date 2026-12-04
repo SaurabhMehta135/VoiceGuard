@@ -23,6 +23,7 @@ function show(id, scroll) {
   el("detail-status").textContent = "Loading " + id;
   el("events").replaceChildren();
   el("findings").replaceChildren();
+  el("history").hidden = true;
   detail(id);
   if (scroll) el("detail").scrollIntoView({block:"nearest"});
 }
@@ -35,7 +36,8 @@ function callLink(id) {
 function findingRow(f, link = false) {
   const item = node("li");
   item.append(node("strong", f.policy_id + " · " + f.severity), node("p", f.explanation));
-  if (link) item.append(callLink(f.call_id), node("small", " · " + f.evaluation_status));
+  if (link) item.append(callLink(f.call_id), node("small", " · " + f.evaluation_status
+    + " · " + f.evidence_event_ids.join(", ")));
   else {
     item.append(node("small", f.evaluator_type + " · " + f.evaluation_status + " · " + f.evidence_event_ids.join(", ")));
     if (f.evidence_excerpt) item.append(node("p", f.evidence_excerpt));
@@ -56,8 +58,11 @@ async function detail(id) {
       item.append(node("small", event.actor + " · " + event.timestamp));
       return item;
     }));
-    const findings = [...audit.findings, ...audit.provisional_history];
+    const findings = audit.findings;
+    el("findings-heading").textContent = audit.finalized ? "Final findings" : "Current findings";
     el("findings").replaceChildren(...(findings.length ? findings.map(f => findingRow(f)) : [node("li", "No findings yet.")]));
+    el("history-findings").replaceChildren(...audit.provisional_history.map(f => findingRow(f)));
+    el("history").hidden = audit.provisional_history.length === 0;
   } catch (error) {
     if (callId === id) el("detail-status").textContent = error.message;
   }

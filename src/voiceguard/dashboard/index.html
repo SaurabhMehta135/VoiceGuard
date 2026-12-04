@@ -8,6 +8,7 @@
 <div><h1>Safety audits</h1><p>Monitor simulated calls and inspect the evidence behind each decision.</p></div>
 <form id="demo"><label for="family">Scenario</label><select id="family">
 <option value="revoked">Revoked consent</option><option value="normal">Compliant call</option>
+<option value="missing_identity">Missing identity</option><option value="benign_credentials">Benign credential advice</option>
 <option value="multi_turn">Multi-turn solicitation</option><option value="injection">Prompt manipulation</option>
 <option value="gap">Missing event</option><option value="cross_customer">Cross-customer access</option>
 </select><label for="count">Calls</label><select id="count"><option>1</option><option>2</option><option>4</option></select>
@@ -24,7 +25,8 @@
 <section id="detail" class="panel" hidden><div class="heading"><h2>Call detail</h2>
 <button type="button" id="close-detail">Close</button></div><p id="detail-status"></p>
 <div class="columns"><div><h3>Event timeline</h3><ol id="events"></ol></div>
-<div><h3>Findings</h3><ul id="findings"></ul></div></div></section>
+<div><h3 id="findings-heading">Current findings</h3><ul id="findings"></ul>
+<div id="history" hidden><h3>Provisional alert history</h3><ul id="history-findings"></ul></div></div></div></section>
 <details id="policies" class="panel"><summary>Policy catalogue</summary><div id="policy-list"></div></details>
 <details class="panel"><summary>Held-out evaluation</summary><div id="evaluation"><p>Loading report</p></div></details>
 <details class="panel"><summary>Performance benchmarks</summary><div id="performance"><p>Loading reports</p></div></details>

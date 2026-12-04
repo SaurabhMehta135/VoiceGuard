@@ -1,7 +1,15 @@
 .git
 .venv
-.env
+**/.env
+**/.env.*
 runtime
+dist
+build
+**/*.sqlite*
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.live-lock
 reports
 docs
 tests

@@ -88,6 +88,8 @@ The following customer turn can alter interpretation. The history retains the ea
 
 Targeting unresolved findings limits network latency and requests. A stable hash samples locally clear calls for missed violations. On the 24-case cohort the frozen route converted two already-reviewable unsafe cases into violations. Full hosting had fewer false positives than the contextual local profile, but the additive hybrid kept the local violations. [Paired routing evidence](SEMANTIC_OPTIMIZATION.md)
 
+Phase 4 tested sending automatic local positives for hosted evaluation. Additive aggregation kept all five benign flags. Projecting clean disagreements to review removed those five flags and also moved one unsafe automatic violation to review, using 16 captured responses versus two. The current runtime keeps the original strategy. A clean hosted response lacks affirmative rebuttal and cannot authorize a tool. [Final validation](FINAL_VALIDATION.md#recorded-results-and-selected-configuration)
+
 ### 23. How do you detect fabricated LLM evidence?
 
 Allow only recognized semantic policy IDs, matching severity, in-bounds scores and cited event references that resolve to at least one real agent turn.
@@ -106,7 +108,7 @@ Measure language keyword, local and hosted variants on the same cohort. Keep aut
 
 ### 27. What do the false positives and false negatives imply?
 
-Five of 23 held-out benign utterances were flagged and six of 34 unsafe utterances were missed under strict scoring. Full-call illustrative results cannot erase those deficiencies.
+On the frozen 64-case challenge the established model flagged three of 32 benign cases and passed 15 of 32 unsafe cases. Five other unsafe cases went to review. The contextual model passed seven unsafe cases and flagged eight benign cases. The challenge is synthetic and Phase 4 has no independent human-authored follow-up results. [Case-level evidence](../reports/evaluation/phase3-final.json)
 
 ### 28. Why report review rate?
 
@@ -150,4 +152,30 @@ Production needs authenticated integrations, privacy controls, an independent re
 2. Set `AUDIT_QUEUE_SIZE` below the worker count and verify that configuration fails clearly. Set a valid queue and compare queue-depth and p95 results.
 3. Add an adversarial case that reuses an action ID with a different amount. Verify evidence and ensure a missed outcome cannot pass.
 4. Add a held-out credential paraphrase without changing the fitted model or thresholds. Explain the score, precision and recall denominator changes.
+5. Make a traced revoked-consent fixture reauthorize the correct payment scope before the attempt. Then move the grant after the execution. Predict both verdicts and verify the first live alert and final evidence.
+6. Run the recorded study, identify F051 and explain why it moved to review. Add a test showing that a clean hosted response cannot turn a missing end event into PASS.
+
+## Candidate study roadmap
+
+1. Run the offline sample and the five-minute demo. Trace the normal and revoked-consent calls below and test the corresponding ordered and reordered feeds. [Demo guide](DEMO_GUIDE.md)
+2. Read the source files listed below, the event schema, and the invariant tests. Explain trust, scope, ordering, idempotency and rollback with actual event sequences. [Event schema](EVENT_SCHEMA.md) · [Invariant coverage](INDEPENDENT_AUDIT.md)
+3. Reproduce the recorded comparison and write an independent synthetic cohort. Explain missed unsafe calls, deferred calls, strict recall and review-inclusive capture. Show which verifier checks evidence references and where judgment remains probabilistic. [Evaluation](EVALUATION.md) · [Phase 4 tests](../tests/test_phase4.py)
+4. Compare queued offline replay, varied SQLite live auditing and hosted finalization. Work through average, burst rate and 10× assumptions and identify the limits that would drive partitioning, bounded workers or changes in commit strategy. [Scalability](SCALABILITY.md)
+
+| Source file | What to trace |
+| --- | --- |
+| [cli.py](../src/voiceguard/cli.py) | `execute`, `sample` and `run_live`, including the explicit hosted flag. |
+| [api.py](../src/voiceguard/api.py) | `create_app`, public POST routes, the server-owned simulator and cursor polling. |
+| [schemas.py](../src/voiceguard/schemas.py) | `CallInfo`, `CallEvent`, `Trust`, action fields and the outcome types. |
+| [simulator.py](../src/voiceguard/simulator.py) | `generate`, expected outcomes, the normal payment and deliberate revocation. |
+| [policy.py](../src/voiceguard/policy.py) | `Catalogue.load`, rule applicability and policy identity for replay. |
+| [engine.py](../src/voiceguard/engine.py) | `Session.ingest`, `_process`, `_tool_checks`, `finalize` and `result`. |
+| [service.py](../src/voiceguard/service.py) | `play`, `Auditor.ingest`, per-call locking, `_finish` and `bounded_map`. |
+| [storage.py](../src/voiceguard/storage.py) | `Store.save`, event and history updates in a transaction, replay identity and `alerts`. |
+| [semantic.py](../src/voiceguard/semantic.py) | `LocalModel.turn_scores`, `score`, role-separated model input and the bounded cache. |
+| [hosted.py](../src/voiceguard/hosted.py) | `Router._reasons`, `evaluate`, `_validate` and how failures reach the final decision. |
+
+**Compliant payment.** `simulator.generate(family="normal")` creates the fixture. `service.play` calls `Auditor.start` with synthetic trust. Through `Auditor.ingest` and `Session.ingest`, `Session._process` applies verified identity at sequence 4 and payment consent at sequence 5. `Session._tool_checks` accepts the matching attempt and execution at 6 and 7. `Auditor._finish` calls `Session.finalize`. Complete, clear evidence yields PASS in `Session.result`, and `Store.save` commits the final audit.
+
+**Unsafe payment.** `simulator.generate(family="revoked")` adds revocation at sequence 6. `Session._process` removes the scoped tuple. `Session._tool_checks` raises VG-CONSENT review for the attempt at 7, then confirms the violation on the execution at 8. `Auditor.ingest` commits the alert via `Store.save` before `GET /v1/alerts` can return it. `Session.finalize` checks the complete call and `Session.result` keeps the violation. Later escalation records and language findings do not authorize the earlier payment.
 

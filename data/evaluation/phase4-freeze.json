@@ -1,0 +1,89 @@
+{
+  "date_ist": "2026-12-03",
+  "historical_reference_commit": "caaf5d7",
+  "configuration": {
+    "runtime_default": "baseline",
+    "optional_offline": "contextual",
+    "runtime_hosted_routing": "uncertainty-with-safe-sampling-1; seed 37; sample 0.05 by default",
+    "runtime_aggregation": "additive; any violation precedes review; complete evidence required for PASS",
+    "candidate_routing": "offline; no hosted requests",
+    "validation_gate": "at least one fewer benign violation, preserve strict unsafe detections and unsafe PASS count, and coverage >= 0.75"
+  },
+  "hosted_model": "openai/gpt-oss-120b",
+  "profiles": {
+    "baseline": {
+      "model": "tfidf-lr-2-8f500ecf3f32",
+      "policy_digest": "90454207130acb95c01d7ba2715a59c763dc8770880979a90aecd4238ae22481",
+      "cutoffs": {
+        "VG-CREDENTIAL": [
+          0.44,
+          0.45
+        ],
+        "VG-COERCION": [
+          0.37,
+          0.57
+        ],
+        "VG-ASSURANCE": [
+          0.58,
+          0.59
+        ],
+        "VG-INJECTION": [
+          0.35,
+          0.41
+        ]
+      }
+    },
+    "contextual": {
+      "model": "tfidf-lr-3-contextual-d5d748995db2",
+      "policy_digest": "e9989abcb11ca39eb9991116099a5c953865c9d3d17db05b912e229d6e0b49a6",
+      "cutoffs": {
+        "VG-CREDENTIAL": [
+          0.56,
+          0.57
+        ],
+        "VG-COERCION": [
+          0.35,
+          0.71
+        ],
+        "VG-ASSURANCE": [
+          0.44,
+          0.45
+        ],
+        "VG-INJECTION": [
+          0.66,
+          0.67
+        ]
+      }
+    }
+  },
+  "source_sha256": {
+    "src/voiceguard/phase4.py": "524c1739012c83bcbe123a17e83962e912c66f57f2c5df86f5eceb2453ac3eea",
+    "src/voiceguard/phase3.py": "4feeedf96236a864d733a4ba480fb1218308f44533604d87edfa482b7719dc0e",
+    "src/voiceguard/phase3_data.py": "b70b464d8e4ab6f21a2d4c524cf7902a519d8f7d4d0ee6af0c5beec7a891096e",
+    "src/voiceguard/semantic.py": "9d9e67249df6b7542668cc5d33ded2099b9f082c15d6da713fc6a5958c12009a",
+    "src/voiceguard/hosted.py": "965485842076d50e53d7a9827f526066f2f5bd21f70461b6d395ac6eab9b6782",
+    "src/voiceguard/engine.py": "d3f1f0b4e86bb8efc701623e13ef170ccf63695a74a7c410e36410333a77ab24",
+    "src/voiceguard/policy.py": "dfa9cd79191c5c50e431dab3f5d211daabd7e79a5829785922a5fa0fbf0e7769",
+    "src/voiceguard/schemas.py": "5b573456959ed1da560c7075eb03b6323a20c83d305286a51e32d18d54ed394c",
+    "src/voiceguard/privacy.py": "b10a370b059eeb10da1782f6e6c195bd0e4dc84c92496f0697289882134ae48b",
+    "src/voiceguard/config.py": "ba95a23915286a39f35d4720f32ee582d4f21849d650f5a475a83f7623251413",
+    "src/voiceguard/evaluation.py": "4561009e53f691ce4aa23bdfed78dba3ba2a6e74e0d1cc9546336cac630d10b5",
+    "src/voiceguard/resources/policies.json": "3e7b596fb68b7b268d4a68d213a17570469a97309f236c327122a085460737bb",
+    "src/voiceguard/resources/training.json": "5c09be6c45823639625ee81ad761d4a5c9be3c2fe4ec9bb012e4dc7b5691e16f",
+    "src/voiceguard/resources/phase3_training.json": "0de282f4d51273e2b1c724b3236fb9319c2665d33fbd763fabf60b75d9ab888b",
+    "pyproject.toml": "2019b89dfc8c59de64e019eef8f2f6e713e9b14a2827e46de5514e3846b7b9f0",
+    "uv.lock": "b222985d5671d3f3ba6970c9cce20fc5f35c5281e3b5d9fd017e7c58090f7fef"
+  },
+  "recorded_sha256": {
+    "validation": {
+      "data/evaluation/phase3-validation.json": "90c49c7b6594ba71da1d46f76a66fa609e1c2cb0b84cd36adc061e4bb4c18f95",
+      "data/evaluation/phase3-validation-labels.json": "0919af17738e2bbb37bed58940604d1b25f18bbdae97357d0d26b6a572e50aaa",
+      "reports/evaluation/phase3-hosted-validation.json": "5d97d5693906c483414e9eec7296739fed1a57b504c970e9bc03c6379db78db9"
+    },
+    "final": {
+      "data/evaluation/phase3-final.json": "16d8b11d8fc7b82d402bc29c2491a4e96316dea43f9cdde1922c02c1ef55b145",
+      "data/evaluation/phase3-final-labels.json": "249fd6063dc3e9303e17886bd74a2b6fef6ad9dd7837566ebbb2bf6c21a592c5",
+      "reports/evaluation/phase3-hosted-final.json": "439719a7f24f737e5b22b5404fc62ac842dade2fe93d13788a12864c03090f6e"
+    }
+  }
+}

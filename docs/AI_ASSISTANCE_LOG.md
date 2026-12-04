@@ -2,6 +2,15 @@
 
 OpenAI Codex (GPT-6 agent, exact serving model unreported) read the brief and PDF, designed and implemented the first version, then performed the independent repository audit and Phase 3 experiments. The initial work used mocked hosted responses. Phase 3 obtained authorization for one Groq model check and 48 synthetic completions.
 
+## Phase 4 corrections
+
+| Incorrect behavior | Evidence and correction |
+| --- | --- |
+| The first diagnostic compared predicate names to score columns keyed by policy IDs. | The probe failed with a KeyError before reporting cases. The corrected diagnostic maps predicates through the loaded catalogue and reads the UTF-8 fixtures explicitly. |
+| The first replay assumed both hosted captures carried the current profile fingerprint. | The validation command rejected `groq-ebdfd3d92481`. It matches the older fingerprint derived from the system prompt and settings alone, leaving embedded policy guidance unverified. The tool now records a withheld replay for mismatches and retains both historical reports. |
+| The first browser wrapper assumed the installed Edge supported its headless launch flags. | Edge closed before a page could open. Chromium Headless Shell completed the five dashboard scenarios and verified the live and final records. |
+| The initial environment-file ignore exception allowed nested example files into the source distribution. | The package member check exposed three ignored runtime snapshot paths. The rooted exception keeps the canonical example and excludes the nested copies. Both rebuilt package manifests passed. |
+
 ## Phase 3 corrections
 
 | Incorrect behavior | Evidence and correction |
