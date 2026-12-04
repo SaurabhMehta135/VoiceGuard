@@ -1,0 +1,26 @@
+{
+  "cpu": "AMD Ryzen 5 5600H",
+  "os": "Windows 11 build 26300",
+  "python": "3.12.3",
+  "model": "cross-encoder/nli-deberta-v3-xsmall@a150876415327c80daeff35ca6f68f5ed8cf5c24/model_quint8_avx2.onnx",
+  "validation_case": "V01",
+  "radius": 1,
+  "threads": 2,
+  "batch_size": 8,
+  "token_lengths": [
+    69,
+    67,
+    65,
+    67,
+    70
+  ],
+  "pairs": 5,
+  "iterations": 20,
+  "warmup_calls": 1,
+  "inference_cache": false,
+  "latency_ms": {
+    "p50": 165.1135000065551,
+    "p95": 176.25884000444785,
+    "p99": 176.82792800245807
+  }
+}

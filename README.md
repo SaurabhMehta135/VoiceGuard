@@ -83,6 +83,8 @@ For an authorized synthetic-only run, set `LLM_ENABLED=true`, `GROQ_API_KEY` and
 
 ## Results and repository
 
+Phase 5 evaluated two CPU NLI models on a new synthetic cohort. The additive cascade improved strict detection over the default on those cases, but contextual TF-IDF detected more and flagged fewer benign calls. NLI is available as a separate, locked research command. The standard sample uses the established offline profile. [Phase 5 methods, results and reproduction](docs/ADVANCED_SEMANTIC.md)
+
 - `src/voiceguard/` contains the shared core, simulator, bundled policy and datasets, API, and dashboard.
 - `tests/` covers invariants, state transitions, adversarial events, concurrency, the API and mocked provider responses.
 - `reports/` contains the [Phase 3 evaluation](reports/evaluation/phase3-final.json), [historical evaluation](reports/evaluation/evaluation.json) and [measured benchmarks](docs/SCALABILITY.md).

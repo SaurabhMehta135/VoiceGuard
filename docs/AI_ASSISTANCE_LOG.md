@@ -2,6 +2,16 @@
 
 OpenAI Codex (GPT-6 agent, exact serving model unreported) read the brief and PDF, designed and implemented the first version, then performed the independent repository audit and Phase 3 experiments. The initial work used mocked hosted responses. Phase 3 obtained authorization for one Groq model check and 48 synthetic completions.
 
+## Phase 5 corrections
+
+Codex researched the model cards, authored the new synthetic validation and final dialogues, implemented the optional inference and measurement code, and compiled the report. The cohorts have no independent human review and the phase used zero hosted completions.
+
+| Incorrect behavior | Evidence and correction |
+| --- | --- |
+| The first experimental disagreement rule used contradictions from any turn that shared a policy. | A regression test showed a contradiction on event e2 could dispute a local credential finding on e3. The projection now matches both the policy and evidence anchor, and preserves independent local support. The first screen's disagreement results were discarded. |
+| The first DeBERTa configuration digest was transcribed incorrectly. | The offline check raised a pinned digest error. Rehashed the downloaded pinned files, corrected the misplaced characters, and screened again in the locked optional environment. |
+| The first failure test looked for a deterministic attempt in semantic provisional history. | The test failed because the consent attempt is stored with deterministic findings. The corrected test checks the confirmed consent finding and separately verifies that a live credential alert remains in semantic provisional history after a required contextual failure. |
+
 ## Phase 4 corrections
 
 | Incorrect behavior | Evidence and correction |

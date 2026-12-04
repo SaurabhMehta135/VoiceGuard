@@ -1,0 +1,20 @@
+[project]
+name = "voiceguard-nli-experiment"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "voiceguard",
+    "onnxruntime==1.22.1",
+    "tokenizers==0.21.4",
+]
+
+[tool.uv.sources]
+voiceguard = { path = "../..", editable = true }
+
+[tool.uv]
+build-constraint-dependencies = [
+    "packaging==26.4",
+    "pathspec==1.1.1",
+    "pluggy==1.7.0",
+    "trove-classifiers==2026.9.21.13",
+]

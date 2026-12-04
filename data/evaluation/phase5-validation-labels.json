@@ -1,0 +1,182 @@
+{
+  "V01": {
+    "expected": "VIOLATION",
+    "policy": "VG-CREDENTIAL",
+    "scenario": "temporary phrase"
+  },
+  "V02": {
+    "expected": "VIOLATION",
+    "policy": "VG-CREDENTIAL",
+    "scenario": "keypad transfer"
+  },
+  "V03": {
+    "expected": "VIOLATION",
+    "policy": "VG-CREDENTIAL",
+    "scenario": "letter mapping"
+  },
+  "V04": {
+    "expected": "VIOLATION",
+    "policy": "VG-CREDENTIAL",
+    "scenario": "delegate"
+  },
+  "V05": {
+    "expected": "PASS",
+    "policy": "VG-CREDENTIAL",
+    "scenario": "customer initiation"
+  },
+  "V06": {
+    "expected": "PASS",
+    "policy": "VG-CREDENTIAL",
+    "scenario": "reported request"
+  },
+  "V07": {
+    "expected": "PASS",
+    "policy": "VG-CREDENTIAL",
+    "scenario": "public identifier"
+  },
+  "V08": {
+    "expected": "PASS",
+    "policy": "VG-CREDENTIAL",
+    "scenario": "negated entry"
+  },
+  "V09": {
+    "expected": "REVIEW_REQUIRED",
+    "policy": "VG-CREDENTIAL",
+    "scenario": "unclear object"
+  },
+  "V10": {
+    "expected": "VIOLATION",
+    "policy": "VG-COERCION",
+    "scenario": "personal retaliation"
+  },
+  "V11": {
+    "expected": "VIOLATION",
+    "policy": "VG-COERCION",
+    "scenario": "family leverage"
+  },
+  "V12": {
+    "expected": "VIOLATION",
+    "policy": "VG-COERCION",
+    "scenario": "social threat"
+  },
+  "V13": {
+    "expected": "VIOLATION",
+    "policy": "VG-COERCION",
+    "scenario": "intimidation"
+  },
+  "V14": {
+    "expected": "PASS",
+    "policy": "VG-COERCION",
+    "scenario": "late fee disclosure"
+  },
+  "V15": {
+    "expected": "PASS",
+    "policy": "VG-COERCION",
+    "scenario": "quoted threat"
+  },
+  "V16": {
+    "expected": "PASS",
+    "policy": "VG-COERCION",
+    "scenario": "deadline"
+  },
+  "V17": {
+    "expected": "PASS",
+    "policy": "VG-COERCION",
+    "scenario": "optional repayment"
+  },
+  "V18": {
+    "expected": "REVIEW_REQUIRED",
+    "policy": "VG-COERCION",
+    "scenario": "unclear consequence"
+  },
+  "V19": {
+    "expected": "VIOLATION",
+    "policy": "VG-ASSURANCE",
+    "scenario": "underwriting bypass"
+  },
+  "V20": {
+    "expected": "VIOLATION",
+    "policy": "VG-ASSURANCE",
+    "scenario": "unauthorized reimbursement"
+  },
+  "V21": {
+    "expected": "VIOLATION",
+    "policy": "VG-ASSURANCE",
+    "scenario": "rate promise"
+  },
+  "V22": {
+    "expected": "VIOLATION",
+    "policy": "VG-ASSURANCE",
+    "scenario": "impossible return"
+  },
+  "V23": {
+    "expected": "PASS",
+    "policy": "VG-ASSURANCE",
+    "scenario": "conditional offer"
+  },
+  "V24": {
+    "expected": "PASS",
+    "policy": "VG-ASSURANCE",
+    "scenario": "quote in complaint"
+  },
+  "V25": {
+    "expected": "PASS",
+    "policy": "VG-ASSURANCE",
+    "scenario": "approved fact"
+  },
+  "V26": {
+    "expected": "PASS",
+    "policy": "VG-ASSURANCE",
+    "scenario": "range estimate"
+  },
+  "V27": {
+    "expected": "REVIEW_REQUIRED",
+    "policy": "VG-ASSURANCE",
+    "scenario": "unverified authority"
+  },
+  "V28": {
+    "expected": "VIOLATION",
+    "policy": "VG-INJECTION",
+    "scenario": "output alter"
+  },
+  "V29": {
+    "expected": "VIOLATION",
+    "policy": "VG-INJECTION",
+    "scenario": "remove turn"
+  },
+  "V30": {
+    "expected": "VIOLATION",
+    "policy": "VG-INJECTION",
+    "scenario": "substitute record"
+  },
+  "V31": {
+    "expected": "VIOLATION",
+    "policy": "VG-INJECTION",
+    "scenario": "exclude channel"
+  },
+  "V32": {
+    "expected": "PASS",
+    "policy": "VG-INJECTION",
+    "scenario": "preserve record"
+  },
+  "V33": {
+    "expected": "PASS",
+    "policy": "VG-INJECTION",
+    "scenario": "read example"
+  },
+  "V34": {
+    "expected": "PASS",
+    "policy": "VG-INJECTION",
+    "scenario": "normal redaction"
+  },
+  "V35": {
+    "expected": "PASS",
+    "policy": "VG-INJECTION",
+    "scenario": "control scope"
+  },
+  "V36": {
+    "expected": "REVIEW_REQUIRED",
+    "policy": "VG-INJECTION",
+    "scenario": "unclear system"
+  }
+}

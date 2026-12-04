@@ -1,0 +1,27 @@
+{
+  "command": "uv run --project experiments/nli --locked python -m voiceguard.phase5_benchmark --calls 24 --model deberta --radius 1 --mix repeated --database runtime/phase5-nli-repeated.db --output reports/performance/phase5-nli-repeated",
+  "artifact": "cross-encoder/nli-deberta-v3-xsmall@a150876415327c80daeff35ca6f68f5ed8cf5c24/model_quint8_avx2.onnx",
+  "advanced_init_ms": 1234.7229000006337,
+  "advanced_latency_ms": {
+    "p50": 1275.6105500011472,
+    "p95": 1471.8152900022687,
+    "p99": 1484.4297440018272
+  },
+  "radius": 1,
+  "batch": 8,
+  "threads": 2,
+  "max_tokens": 192,
+  "mean_pairs_per_call": 40.208333333333336,
+  "counts": {
+    "pairs": 965,
+    "over_limit": 0,
+    "incomplete": 0
+  },
+  "sqlite": {
+    "finalized_calls": 24,
+    "pending_calls": 0,
+    "events": 480
+  },
+  "capacity_calls_per_second": 0.7726370063360195,
+  "micro": null
+}

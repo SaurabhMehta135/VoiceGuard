@@ -136,6 +136,7 @@ def benchmark(
     cache_size: int = 2048,
     transcript_mix: str = "repeated",
     model_variant: str = "baseline",
+    post_call_context=None,
 ) -> PerformanceMetrics:
     if mode not in {"sequential", "concurrent", "hybrid", "incremental", "live"}:
         raise ValueError("unknown benchmark mode")
@@ -151,7 +152,9 @@ def benchmark(
         if mode in {"hybrid", "incremental", "live"}
         else None
     )
-    router = Router(HostedSettings()) if model else None
+    router = (
+        post_call_context if post_call_context is not None else Router(HostedSettings()) if model else None
+    )
     model_init = milliseconds(begin)
     store = Store(database) if database is not None else None
     auditor = (

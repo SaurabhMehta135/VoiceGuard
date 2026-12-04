@@ -1,5 +1,11 @@
 # Implementation status
 
+## Phase 5, 4 December 2026 IST
+
+The established default and contextual opt-in retain their existing behavior. Two pinned CPU NLI models were screened in a separate locked environment. On the frozen AI-assisted 84-dialogue cohort, the primary additive DeBERTa cascade detected 26/40 unsafe calls versus 23/40 established and 27/40 contextual. It flagged 11/40 benign calls against 11/40 established and 10/40 contextual. Full and selective NLI remain research commands. The comparison used zero hosted requests. [Phase 5 results and reproduction](ADVANCED_SEMANTIC.md)
+
+Established live SQLite ran at 459–464 events/s with 2.62–2.93 ms p95 alert commit. The varied 20-event NLI probe served 0.46 calls/s at 2.48 s p95 finalization. The mandatory suite ran 88 tests and skipped the optional real-model smoke, which passed separately. Ruff, both locks, the fresh 26.79 s local sample and the 22.66 s cached-dependency Docker sample passed. [Verification evidence](../reports/performance/phase5-reproducibility.json)
+
 ## Phase 4, 3 December 2026 IST
 
 | Area | Verified result |

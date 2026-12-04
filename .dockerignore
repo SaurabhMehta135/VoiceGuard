@@ -1,5 +1,6 @@
 .git
 .venv
+experiments
 **/.env
 **/.env.*
 runtime

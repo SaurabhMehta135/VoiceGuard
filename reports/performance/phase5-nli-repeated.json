@@ -1,0 +1,106 @@
+{
+  "calls": 24,
+  "events": 480,
+  "elapsed_seconds": 31.062452099999998,
+  "calls_per_second": 0.7726370063360195,
+  "events_per_second": 15.45274012672039,
+  "peak_rss_mib": 413.47265625,
+  "queue_peak": 1,
+  "errors": 0,
+  "received": 480,
+  "processed": 480,
+  "rejected": 0,
+  "duplicates": 0,
+  "pending": 0,
+  "decisions": {
+    "PASS": 20,
+    "VIOLATION": 4
+  },
+  "latency_ms": {
+    "end_to_end": {
+      "p50": 1295.0328,
+      "p95": 1501.26221,
+      "p99": 1510.0244480000001
+    },
+    "queue": {
+      "p50": 0.0135,
+      "p95": 0.02176999999999999,
+      "p99": 0.028945
+    },
+    "post_call": {
+      "p50": 1280.31105,
+      "p95": 1483.23175,
+      "p99": 1494.535749
+    },
+    "alert_detection": {
+      "p50": 0.03205,
+      "p95": 2.683225,
+      "p99": 2.715685
+    },
+    "alert_commit": {
+      "p50": 0.7048,
+      "p95": 3.3253,
+      "p99": 3.36162
+    }
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "logical_cores": 12,
+    "ram_mib": 15773.375,
+    "python": "3.12.3",
+    "dependencies": {
+      "numpy": "2.2.6",
+      "scikit-learn": "1.6.1",
+      "psutil": "7.0.0",
+      "pydantic": "2.11.7"
+    },
+    "mode": "live",
+    "workers": 1,
+    "queue_capacity": 1,
+    "transaction_unit": "live record or finalization",
+    "repetition_id": "bench-live-37-24-20-656adb0d0886",
+    "events_per_call": 20,
+    "seed": 37,
+    "violation_prevalence": 0.25,
+    "generation_included": true,
+    "transcript_mix": "repeated",
+    "decision_mismatches_to_simulator_labels": 0,
+    "latency_reservoirs": {
+      "end_to_end": {
+        "total": 24,
+        "retained": 24
+      },
+      "queue": {
+        "total": 24,
+        "retained": 24
+      },
+      "post_call": {
+        "total": 24,
+        "retained": 24
+      },
+      "alert_detection": {
+        "total": 6,
+        "retained": 6
+      },
+      "alert_commit": {
+        "total": 6,
+        "retained": 6
+      }
+    },
+    "model_init_included": false,
+    "model_init_ms": 38.1744,
+    "model": "tfidf-lr-2-8f500ecf3f32",
+    "model_cache": {
+      "hits": 289,
+      "misses": 97,
+      "maxsize": 2048,
+      "currsize": 97
+    },
+    "hosted_requests": 0,
+    "hosted_enabled": false,
+    "escalation_rate": 0.0,
+    "persistence": "SQLite wal synchronous=NORMAL",
+    "policy_digest": "90454207130acb95c01d7ba2715a59c763dc8770880979a90aecd4238ae22481"
+  }
+}

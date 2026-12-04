@@ -1,0 +1,50 @@
+{
+  "case_turns": 69,
+  "comparisons": {
+    "training": {
+      "size": 168,
+      "exact": [],
+      "near_0_80": []
+    },
+    "validation": {
+      "size": 69,
+      "exact": [],
+      "near_0_80": []
+    },
+    "heldout": {
+      "size": 63,
+      "exact": [],
+      "near_0_80": []
+    },
+    "challenge": {
+      "size": 61,
+      "exact": [],
+      "near_0_80": []
+    },
+    "phase3_training": {
+      "size": 86,
+      "exact": [],
+      "near_0_80": []
+    },
+    "phase3_smoke": {
+      "size": 7,
+      "exact": [],
+      "near_0_80": []
+    },
+    "phase3_validation": {
+      "size": 51,
+      "exact": [],
+      "near_0_80": []
+    },
+    "phase3_final": {
+      "size": 94,
+      "exact": [],
+      "near_0_80": []
+    },
+    "simulator": {
+      "size": 22,
+      "exact": [],
+      "near_0_80": []
+    }
+  }
+}

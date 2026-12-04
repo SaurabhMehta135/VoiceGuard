@@ -54,3 +54,7 @@ Calls own their own state. Live changes to one call use a shared per-call lock. 
 - To debug a failing assertion use `uv run --locked pytest -x -vv`. Print the call history as event IDs, kinds and sequences. Inspect the failing event's authorization state before looking at the final aggregate. Keep secrets and unredacted content out of debug output.
 - Run `uv run --locked voiceguard benchmark --calls 1000 --mode incremental --output runtime/learning-bench`. Throughput divides completed calls or events by elapsed wall time. p95 is the latency at or below which 95% of observations fell. Compare queue, core, post-call and alert timing as distinct measurements.
 
+## Phase 5 research result
+
+TF-IDF measures how distinctive words and character fragments are. Logistic regression learns which features tend to occur with each policy label. A pretrained transformer uses surrounding language to represent each word, and the NLI experiment asks whether a transcript window supports, opposes or leaves a particular policy claim unresolved. Those scores are model judgments. The shared deterministic state machine still controls identity, consent and tool authorization. [Phase 5 walkthrough](ADVANCED_SEMANTIC.md)
+

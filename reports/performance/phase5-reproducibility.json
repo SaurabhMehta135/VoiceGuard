@@ -1,0 +1,54 @@
+{
+  "date_ist": "2026-12-04",
+  "environment": {
+    "os": "Windows 11 build 26300",
+    "cpu": "AMD Ryzen 5 5600H",
+    "physical_cores": 6,
+    "logical_cores": 12,
+    "usable_ram_mib": 15773.375,
+    "python": "3.12.3",
+    "uv": "0.13.7",
+    "docker_engine": "29.10.1"
+  },
+  "fresh_local_sample": {
+    "command": "uv run --locked --no-dev voiceguard sample --output runtime/phase5-fresh-sample-output",
+    "fresh_uv_project_environment": true,
+    "package_cache_available": true,
+    "hosted_environment_variables_removed": true,
+    "wall_seconds": 26.791612,
+    "sample_engine_seconds": 6.827115399995819,
+    "offline": true,
+    "replay": "PASS",
+    "live": "VIOLATION",
+    "optional_imports_installed": false,
+    "consent_attempt_detection_ms": 0.0274,
+    "consent_execution_detection_ms": 0.0294
+  },
+  "docker_sample": {
+    "command": "docker compose -p voiceguard-phase5 run --build --rm voiceguard",
+    "wall_seconds": 22.6639247,
+    "dependency_layer_cached": true,
+    "source_layer_rebuilt": true,
+    "sample_engine_seconds": 6.447820909000001,
+    "offline": true,
+    "replay": "PASS",
+    "live": "VIOLATION"
+  },
+  "verification": {
+    "pytest": {
+      "command": "uv run --locked pytest",
+      "passed": 88,
+      "skipped": 1,
+      "warnings": 1,
+      "seconds": 23.34
+    },
+    "ruff": "uv run --locked ruff check .",
+    "main_lock": "uv lock --check --offline",
+    "optional_lock": "uv lock --project experiments/nli --check --offline",
+    "model_preparation": "uv run --project experiments/nli --locked python -m voiceguard.phase5 --model-root runtime/phase5-preparation-check prepare deberta",
+    "actual_model_smoke": "Set VOICEGUARD_NLI_SMOKE_DIR to runtime/phase5-preparation-check/deberta and HF_HUB_OFFLINE to 1, then uv run --project experiments/nli --locked --with pytest==8.4.0 python -m pytest -q tests/test_phase5.py -k real_prepared_model",
+    "actual_model_smoke_passed": 1,
+    "submission_whitespace_words": 690,
+    "phase5_hosted_requests": 0
+  }
+}

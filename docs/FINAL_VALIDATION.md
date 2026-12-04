@@ -1,5 +1,7 @@
 # Phase 4 final validation
 
+Phase 5 has a separate frozen evaluation and final adoption decision. The established runtime was retained. The new comparison used an AI-assisted synthetic corpus and did not make any hosted requests. The historical Phase 4 evidence and submission identifiers below describe that phase. [Phase 5 verification](ADVANCED_SEMANTIC.md)
+
 ## Baseline and root cause
 
 The working tree was clean at `caaf5d7` on entry. The baseline passed 71 tests in 16.99 seconds with one existing Starlette/AnyIO warning. Ruff passed. The credential-free sample produced a compliant replay PASS and a revoked-consent VIOLATION at sequence 8 while the simulated call was open.

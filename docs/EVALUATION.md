@@ -1,5 +1,9 @@
 # Evaluation methodology
 
+## Phase 5 NLI experiment
+
+A separate 36-case validation set screened MiniLM and DeBERTa. The frozen final comparison used 84 additional AI-assisted synthetic dialogues, including four ambiguous calls reported outside the binary metrics. Both offline production profiles and the NLI configurations used identical cases. The report includes per-policy results, confidence intervals, router misses and the overlap audit. Hosted captures are reported only on their compatible historical cohort. [Phase 5 evidence](ADVANCED_SEMANTIC.md)
+
 ## Independent candidate evaluation
 
 Write genuinely new synthetic cases yourself. Include both benign and unsafe uses of credential vocabulary, quotes and negation, private verification, professional repayment reminders, indirect solicitation, multi-turn manipulation, unsupported promises, and cases where the outcome depends on who said what. Use distinct scenario families and fictional data. Save the transcripts and the ground-truth labels separately. The following shape example identifies the format only and has no evaluation role.

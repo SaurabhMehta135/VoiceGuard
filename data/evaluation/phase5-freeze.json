@@ -1,0 +1,31 @@
+{
+  "provenance": "Configuration recorded before authoring and evaluating the Phase 5 final dialogues.",
+  "configuration": {
+    "models": [
+      "deberta"
+    ],
+    "primary_radius": 1,
+    "radii": [
+      1,
+      0
+    ],
+    "thresholds": [
+      0.35,
+      0.6,
+      0.75
+    ],
+    "batch": 8,
+    "threads": 2
+  },
+  "sha256": {
+    "data/evaluation/phase5-final.json": "3f583dc3a7bd8e54c8871d7aefcb50cf1153568252184f881729072307c9b513",
+    "data/evaluation/phase5-final-labels.json": "27fc50e9c3b06b68d8764b1c793cf8d10e6ec423aecb9468c0c7c5fd5caa49db",
+    "data/evaluation/phase5-validation.json": "b1a1f4a58c749774909c6fa253efb5d5a8281553e952cc68d5b8eff81b3871cb",
+    "data/evaluation/phase5-validation-labels.json": "6aa3ab53e1f2ab572391ba863ec8ea3ac5fa7e4419f09e23ba39575de97a6a02",
+    "data/evaluation/phase4-freeze.json": "fc28f6a6b75616abc38a43ebc6893920a73d888355183fc89bcd06f30d5ed989",
+    "src/voiceguard/nli.py": "bbb1686964d6d2a8240a416e89cd6dd8bbaee54612422a6c1fd1ebf273e12271",
+    "src/voiceguard/phase5.py": "8e9539e9d901a22451f6e8b74be982127c8212bc8ab8591b6c06b661ebaf2341",
+    "experiments/nli/pyproject.toml": "94b4d06f8841dcda8ab14c9dc32fe8699cc6445a5f6b2b482a95acaefb38b301",
+    "experiments/nli/uv.lock": "5669d6f7cea8b055b362c0e5ef36d9a1c997aad0afe89b722b1b359eb7b0983e"
+  }
+}

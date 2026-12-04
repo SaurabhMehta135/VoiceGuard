@@ -179,3 +179,7 @@ Production needs authenticated integrations, privacy controls, an independent re
 
 **Unsafe payment.** `simulator.generate(family="revoked")` adds revocation at sequence 6. `Session._process` removes the scoped tuple. `Session._tool_checks` raises VG-CONSENT review for the attempt at 7, then confirms the violation on the execution at 8. `Auditor.ingest` commits the alert via `Store.save` before `GET /v1/alerts` can return it. `Session.finalize` checks the complete call and `Session.result` keeps the violation. Later escalation records and language findings do not authorize the earlier payment.
 
+## Phase 5 defense note
+
+The primary DeBERTa cascade detected three more unsafe calls than established on 40 matched unsafe calls, with the same number of benign violations. Contextual TF-IDF detected 27 to the cascade's 26, with fewer benign violations and higher automatic coverage. Explain the distinction between an immediate persisted alert and complete post-call service throughput. The experiment measured both and kept NLI outside the standard runtime. [Phase 5 report and artifacts](ADVANCED_SEMANTIC.md)
+

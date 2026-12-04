@@ -1,5 +1,9 @@
 # Scalability and benchmark results
 
+## Phase 5 CPU experiment
+
+The focused live comparison repeats the established 250-call varied workload and measures the cost of a bounded post-call NLI probe on both repeated and varied 20-event calls. The experiment reports alert commit and full finalization separately. The capacity calculation uses whole-call service throughput with SQLite commits. [Commands, environment and Phase 5 measurements](ADVANCED_SEMANTIC.md#reproduction-and-operational-measurements)
+
 ## Phase 4 focused regression
 
 Three sequential single-worker runs used Windows 11 build 26300, Ryzen 5 5600H, 12 logical CPUs, 15.4 GiB RAM, CPython 3.12.3 and uv 0.13.7. Each synthetic call had 20 events. The varied generator uses seed 37 and adds synthetic transcript variation. Timings include case generation and exclude model initialization. SQLite live tests use new databases and the real event-by-event commit path. The offline replay has no SQLite writes. Hosted requests were zero.
