@@ -1,5 +1,7 @@
 # Beginner guide
 
+The credential-free sample is the starting point. Optional hosted-primary sends redacted synthetic calls to Groq during finalization. The dashboard shows provisional alerts as the call runs, then shows the final assessment status and the evidence history. Choose a row in the call list to inspect that exact run, or use the call-ID lookup to find the preferred run for a call. [Hosted study](HOSTED_PRIMARY_EVALUATION.md)
+
 ## What VoiceGuard observes
 
 An autonomous voice agent carries on a conversation and may request actions from other services. A transcript is the text spoken by participants. A structured event describes an observable system fact, such as a trusted verifier accepting identity or a tool service reporting execution. In `schemas.py`, a `CallEnvelope` wraps call metadata and an ordered feed of `CallEvent` records.

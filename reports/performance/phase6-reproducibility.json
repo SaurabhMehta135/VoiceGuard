@@ -1,0 +1,34 @@
+{
+  "date_ist": "2026-12-04",
+  "machine": {
+    "os": "Windows 11 build 26300",
+    "cpu": "AMD Ryzen 5 5600H",
+    "physical_cores": 6,
+    "logical_cores": 12,
+    "usable_ram_mib": 15773.375,
+    "python": "3.12.3",
+    "uv": "0.13.7",
+    "docker_engine": "29.10.1"
+  },
+  "fresh_local": {
+    "environment": "UV_PROJECT_ENVIRONMENT=runtime/phase6-fresh-env",
+    "command": "uv run --offline --locked --no-dev voiceguard sample --output runtime/phase6-fresh-sample",
+    "wall_seconds": 27.492163,
+    "engine_seconds": 7.0991182,
+    "cached_packages": true,
+    "hosted_credentials_removed": true,
+    "optional_runtime_and_coverage_packages_present": false,
+    "offline": true,
+    "replay": "PASS",
+    "live": "VIOLATION"
+  },
+  "docker": {
+    "build_command": "docker build -t voiceguard-phase6-local .",
+    "run_command": "docker run --rm --network none voiceguard-phase6-local",
+    "run_wall_seconds_after_build": 10.9296908,
+    "engine_seconds": 6.166197963,
+    "offline": true,
+    "replay": "PASS",
+    "live": "VIOLATION"
+  }
+}

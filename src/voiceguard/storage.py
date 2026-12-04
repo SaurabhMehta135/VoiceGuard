@@ -301,6 +301,11 @@ class Store:
             result = self.get(call_id)
             return (result, self.events(result.run_id)) if result else None
 
+    def run_detail(self, run_id: str) -> tuple[AuditResult, list[dict]] | None:
+        with self.lock:
+            row = self.connection.execute("SELECT result FROM audits WHERE run_id=?", (run_id,)).fetchone()
+            return (AuditResult.model_validate_json(row["result"]), self.events(run_id)) if row else None
+
     def recent(self, limit: int, *, decision: str | None = None):
         with self.lock:
             rows = self.connection.execute(

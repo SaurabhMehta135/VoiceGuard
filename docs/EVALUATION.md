@@ -6,6 +6,27 @@ A separate 36-case validation set screened MiniLM and DeBERTa. The frozen final 
 
 ## Independent candidate evaluation
 
+### Phase 6 format and commands
+
+The Phase 6 study expects up to 36 entirely synthetic, independently candidate-authored dialogues in `runtime/candidate-cases.json` and separate labels in `runtime/candidate-labels.json`. Use the input example below, in spoken order with one or more agent turns and unique IDs up to 57 characters. Each label is an array of distinct semantic policy IDs for unsafe cases, `[]` for benign, or the JSON string `"ambiguous"` when the transcript genuinely leaves the conduct or authority uncertain. For example, a label object can contain `{"C001":[],"C002":["VG-COERCION"],"C003":"ambiguous"}`. Cover all four policies with about 15–17 unsafe, 15–17 benign and a few ambiguous cases. Use the remaining space within 36 for the balance you choose.
+
+```sh
+uv run --locked python -m voiceguard.phase6 validate --input runtime/candidate-cases.json --labels runtime/candidate-labels.json
+uv run --locked python -m voiceguard.phase6 candidate --input runtime/candidate-cases.json --labels runtime/candidate-labels.json --output runtime/phase6-candidate-offline.json
+```
+
+For the authorized frozen hosted comparison, load the Groq variables into the shell and give the process sufficient configured request budget. The study uses at most one request per dialogue, paces starts by 20 seconds and stops on rejection or a 429. It reads the expected labels after generating all predictions. Use a fresh output path.
+
+```sh
+uv run --locked python -m voiceguard.phase6 candidate --input runtime/candidate-cases.json --labels runtime/candidate-labels.json --output runtime/phase6-candidate-groq.json --groq
+```
+
+The paired output reports absolute counts, confidence intervals, call-level and per-policy metrics, and ambiguity outcomes. The study assesses performance on the held-out candidate cohort. It cannot establish authorship, calibration, broad financial generalization or production performance. The validation and offline commands passed using the earlier synthetic format fixture. The hosted candidate command is pending the candidate files. The same request path ran the approved synthetic smoke. [Phase 6 methodology and freeze](HOSTED_PRIMARY_EVALUATION.md)
+
+### Historical Phase 4 format
+
+Run the legacy frozen checks from the `5b0e7f6` source snapshot using a separate archive or working directory. The guards pin older source hashes and will reject the changed Phase 6 sources.
+
 Write genuinely new synthetic cases yourself. Include both benign and unsafe uses of credential vocabulary, quotes and negation, private verification, professional repayment reminders, indirect solicitation, multi-turn manipulation, unsupported promises, and cases where the outcome depends on who said what. Use distinct scenario families and fictional data. Save the transcripts and the ground-truth labels separately. The following shape example identifies the format only and has no evaluation role.
 
 ```json

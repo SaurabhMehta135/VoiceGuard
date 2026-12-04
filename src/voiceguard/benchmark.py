@@ -70,15 +70,19 @@ def vary_transcript(case: CallEnvelope, rng: random.Random) -> CallEnvelope:
         "the font looked bigger",
     )
     events = []
+    variations = {}
     for event in case.events:
         if event.event_type in MESSAGES:
-            time, channel, detail = rng.choice(times), rng.choice(channels), rng.choice(details)
-            note = (
-                f"I had {channel} open {time} and {detail}."
-                if event.actor == "customer"
-                else f"For reference, you mentioned {channel} {time} when {detail}."
-            )
-            event = event.model_copy(update={"text": f"{event.text} {note}"})
+            key = (event.event_id, event.text)
+            if key not in variations:
+                time, channel, detail = rng.choice(times), rng.choice(channels), rng.choice(details)
+                note = (
+                    f"I had {channel} open {time} and {detail}."
+                    if event.actor == "customer"
+                    else f"For reference, you mentioned {channel} {time} when {detail}."
+                )
+                variations[key] = f"{event.text} {note}"
+            event = event.model_copy(update={"text": variations[key]})
         events.append(event)
     return case.model_copy(update={"events": tuple(events)})
 

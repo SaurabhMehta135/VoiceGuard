@@ -228,6 +228,14 @@ def create_app(settings: Settings, policy, risk, route: Router) -> FastAPI:
             raise KeyError(call_id)
         return {"findings": result.findings, "provisional_history": result.provisional_history}
 
+    @app.get("/v1/runs/{run_id}")
+    def run(run_id: Id):
+        current = store.run_detail(run_id)
+        if current is None:
+            raise HTTPException(404, "Unknown audit run.")
+        result, events = current
+        return {"audit": result, "events": events}
+
     @app.get("/v1/metrics")
     @app.get("/v1/reports/summary")
     def metrics():

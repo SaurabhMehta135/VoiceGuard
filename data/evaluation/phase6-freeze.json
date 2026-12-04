@@ -1,0 +1,79 @@
+{
+  "provider_settings": {
+    "enabled": true,
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "timeout": 12,
+    "concurrency": 1,
+    "max_per_call": 1,
+    "retries": 0,
+    "max_input_bytes": 12000,
+    "max_output_tokens": 1200
+  },
+  "prompt_sha256": "4a55c492db38dff53a686619cbd076acba3e55d5a422e432336b26aac24bb3e5",
+  "strategy": "affirmative_resolution; same-policy same-agent-anchor; unresolved concerns require review",
+  "local_profiles": {
+    "baseline": {
+      "model": "tfidf-lr-2-8f500ecf3f32",
+      "catalogue_sha256": "90454207130acb95c01d7ba2715a59c763dc8770880979a90aecd4238ae22481",
+      "thresholds": {
+        "VG-CREDENTIAL": [
+          0.44,
+          0.45
+        ],
+        "VG-COERCION": [
+          0.37,
+          0.57
+        ],
+        "VG-ASSURANCE": [
+          0.58,
+          0.59
+        ],
+        "VG-INJECTION": [
+          0.35,
+          0.41
+        ]
+      }
+    },
+    "contextual": {
+      "model": "tfidf-lr-3-contextual-d5d748995db2",
+      "catalogue_sha256": "e9989abcb11ca39eb9991116099a5c953865c9d3d17db05b912e229d6e0b49a6",
+      "thresholds": {
+        "VG-CREDENTIAL": [
+          0.56,
+          0.57
+        ],
+        "VG-COERCION": [
+          0.35,
+          0.71
+        ],
+        "VG-ASSURANCE": [
+          0.44,
+          0.45
+        ],
+        "VG-INJECTION": [
+          0.66,
+          0.67
+        ]
+      }
+    }
+  },
+  "source_sha256": {
+    "src/voiceguard/phase6.py": "a08a93e8b215de3360d28f871d00aab88106476339467100c53a1390b4b40639",
+    "src/voiceguard/engine.py": "fd844af5dc79180730214923bfd5d925551b2c91e46f01655046c903544c16c6",
+    "src/voiceguard/hosted.py": "0e6aab0d75b82fd663a0615206d360e572789597a2f2d173042e91fb9f4a95a2",
+    "src/voiceguard/hosted_primary.py": "1111926adbbb6842ffd07e16b4e5405853c5308f3c9e279687f96c2618b850f6",
+    "src/voiceguard/semantic.py": "9d9e67249df6b7542668cc5d33ded2099b9f082c15d6da713fc6a5958c12009a",
+    "src/voiceguard/privacy.py": "b10a370b059eeb10da1782f6e6c195bd0e4dc84c92496f0697289882134ae48b",
+    "src/voiceguard/phase3.py": "4feeedf96236a864d733a4ba480fb1218308f44533604d87edfa482b7719dc0e",
+    "src/voiceguard/phase3_data.py": "b70b464d8e4ab6f21a2d4c524cf7902a519d8f7d4d0ee6af0c5beec7a891096e",
+    "src/voiceguard/phase4.py": "524c1739012c83bcbe123a17e83962e912c66f57f2c5df86f5eceb2453ac3eea",
+    "src/voiceguard/schemas.py": "5b573456959ed1da560c7075eb03b6323a20c83d305286a51e32d18d54ed394c",
+    "src/voiceguard/config.py": "ba95a23915286a39f35d4720f32ee582d4f21849d650f5a475a83f7623251413",
+    "src/voiceguard/policy.py": "dfa9cd79191c5c50e431dab3f5d211daabd7e79a5829785922a5fa0fbf0e7769",
+    "src/voiceguard/resources/policies.json": "3e7b596fb68b7b268d4a68d213a17570469a97309f236c327122a085460737bb",
+    "src/voiceguard/resources/training.json": "5c09be6c45823639625ee81ad761d4a5c9be3c2fe4ec9bb012e4dc7b5691e16f",
+    "src/voiceguard/resources/phase3_training.json": "0de282f4d51273e2b1c724b3236fb9319c2665d33fbd763fabf60b75d9ab888b",
+    "uv.lock": "e2e0f75a73c21e03c63dcd21624cff51db2a1cfbba2756cd58b8ffdbc79339e3"
+  }
+}

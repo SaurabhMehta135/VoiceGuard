@@ -78,6 +78,28 @@ def test_http_limits_errors_and_untrusted_provenance(tmp_path, model):
         assert client.get("/v1/calls/unknown").status_code == 404
 
 
+def test_audit_run_detail_selects_exact_historical_run(tmp_path, model):
+    settings = Settings(database_path=tmp_path / "api.db")
+    route = Router(HostedSettings())
+    case = generate(37, family="revoked").envelope
+    store = Store(settings.database_path)
+    trusted = Auditor.configured(settings, POLICY, store, model, route, live=False).audit(
+        case, trust=Trust.SYNTHETIC
+    )
+    store.close()
+    with TestClient(create_app(settings, POLICY, model, route)) as client:
+        public = client.post("/v1/audit", json=case.model_dump(mode="json")).json()
+        listed = client.get("/v1/calls").json()
+        assert {row["run_id"] for row in listed} == {public["run_id"], trusted.run_id}
+        assert client.get(f"/v1/calls/{case.call_id}").json()["audit"]["run_id"] == trusted.run_id
+        response = client.get(f"/v1/runs/{public['run_id']}")
+        assert response.status_code == 200
+        assert response.json()["audit"]["decision"] == "REVIEW_REQUIRED"
+        assert response.json()["audit"]["run_id"] == public["run_id"]
+        assert len(response.json()["events"]) == len(case.events)
+        assert client.get("/v1/runs/unknown").status_code == 404
+
+
 def test_open_stream_write_is_rolled_back_on_storage_error(monkeypatch):
     store = Store(":memory:")
     service = Auditor(POLICY, store)

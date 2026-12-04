@@ -103,6 +103,9 @@ class ProviderError(Exception):
 
 
 class GroqProvider:
+    instructions = INSTRUCTIONS
+    response_model = LLMEvaluationResult
+
     def __init__(self, config: HostedSettings, client: httpx.Client | None = None):
         self.config = config
         self.client = client or httpx.Client(follow_redirects=False, trust_env=False)
@@ -119,13 +122,16 @@ class GroqProvider:
         key = config.key.get_secret_value()
         payload = {
             "model": config.model,
-            "messages": [{"role": "system", "content": INSTRUCTIONS}, {"role": "user", "content": packet}],
+            "messages": [
+                {"role": "system", "content": self.instructions},
+                {"role": "user", "content": packet},
+            ],
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {
                     "name": "voiceguard_evaluation",
                     "strict": config.model in {"openai/gpt-oss-20b", "openai/gpt-oss-120b"},
-                    "schema": LLMEvaluationResult.model_json_schema(),
+                    "schema": self.response_model.model_json_schema(),
                 },
             },
             "temperature": 0.1,
@@ -323,6 +329,12 @@ class Router:
             return ContextResult()
         return self.evaluate(info, policy, messages, reasons)
 
+    def _interpret(self, response, policy, refs, reasons):
+        output = LLMEvaluationResult.model_validate_json(response)
+        claims = self._validate(output, policy, refs)
+        review = output.requires_human_review or output.evaluation_status != "complete"
+        return ContextResult(reasons=reasons, status="evaluated", findings=claims, review=review)
+
     def evaluate(self, info, policy, messages, reasons):
         if self.provider is None:
             return ContextResult(reasons=reasons, status="disabled", review="local_uncertainty" in reasons)
@@ -345,12 +357,7 @@ class Router:
                             self.latency_ms.append((monotonic() - started) * 1000)
                     if monotonic() >= deadline:
                         raise ProviderError("timeout")
-                    output = LLMEvaluationResult.model_validate_json(response)
-                    claims = self._validate(output, policy, refs)
-                    review = output.requires_human_review or output.evaluation_status != "complete"
-                    return ContextResult(
-                        reasons=reasons, status="evaluated", findings=claims, review=review
-                    )
+                    return self._interpret(response, policy, refs, reasons)
                 except ProviderError as error:
                     if not error.retry or attempt + 1 >= maximum or monotonic() + error.delay >= deadline:
                         raise

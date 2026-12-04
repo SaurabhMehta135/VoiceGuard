@@ -64,11 +64,19 @@ class Pending:
 
 
 @dataclass(frozen=True)
+class SemanticResolution:
+    policy_id: str
+    evidence_event_ids: tuple[str, ...]
+    explanation: str
+
+
+@dataclass(frozen=True)
 class ContextResult:
     reasons: tuple[str, ...] = ()
     status: str = "not_requested"
     findings: tuple[SemanticEvaluationResult, ...] = ()
     review: bool = False
+    resolutions: tuple[SemanticResolution, ...] = ()
 
 
 ContextEvaluator = Callable[
@@ -415,6 +423,40 @@ class Session:
         except Exception:
             self.integrity("Local semantic evaluation failed.", self.last_event)
 
+    def _reconcile_local(self, local, hosted) -> None:
+        def anchor(finding):
+            return finding.policy_id, finding.evidence_event_ids[-1]
+
+        supported = {anchor(f) for f in hosted if f.decision == Decision.VIOLATION}
+        resolutions = {anchor(r): r for r in self.routing.resolutions} if not self.routing.review else {}
+        concerns = {**self.alerts, **{f.finding_id: f for f in local}}
+        for finding in concerns.values():
+            original = self.alerts.setdefault(
+                finding.finding_id,
+                finding.model_copy(
+                    update={"decision": Decision.REVIEW_REQUIRED, "evaluation_status": "provisional"}
+                ),
+            )
+            key = anchor(original)
+            if key in supported:
+                continue
+            if resolution := resolutions.get(key):
+                self.alerts[f"{original.finding_id}-resolution"] = original.model_copy(
+                    update={
+                        "evaluation_status": "resolved",
+                        "evidence_event_ids": resolution.evidence_event_ids,
+                        "explanation": resolution.explanation,
+                        "detected_at": now(),
+                    }
+                )
+            else:
+                self.semantic[original.finding_id] = original.model_copy(
+                    update={
+                        "evaluation_status": "unresolved",
+                        "explanation": "Local language concern remains without an affirmative resolution.",
+                    }
+                )
+
     def finalize(self, *, ended_at: datetime | None = None, reason: str | None = None) -> AuditResult:
         if self.finalized:
             return self.result()
@@ -422,7 +464,10 @@ class Session:
             self.integrity(reason)
         if self.trust == Trust.PUBLIC:
             self.integrity("Public input cannot attest that structured call evidence is complete.")
-        if self.risk is not None and not any(event.actor == "agent" for event in self.messages):
+        primary = getattr(self.context, "primary", False)
+        if (self.risk is not None or primary) and not any(
+            event.actor == "agent" for event in self.messages
+        ):
             self.integrity("Agent transcript evidence is unavailable.", self.last_event)
         if self.state.lifecycle != "ended":
             self.integrity("Required call start/end lifecycle evidence is incomplete.", self.last_event)
@@ -432,28 +477,37 @@ class Session:
             )
         if ended_at is not None and ended_at != self.ended_at:
             self.integrity("Envelope end timestamp conflicts with the lifecycle record.", self.last_event)
+        complete = not any(f.evaluator_type == Evaluator.INTEGRITY for f in self.rules.values())
         self._run_local(full=True)
+        local = tuple(self.semantic.values())
+        hosted = []
         if self.context:
             try:
-                self.routing = self.context(
-                    self.info,
-                    self.policy,
-                    self.messages,
-                    list(self.semantic.values()),
-                    list(self.alerts.values()),
-                )
-                for score in self.routing.findings:
-                    finding = self._semantic_finding(
-                        score, full=True, hosted=True, uncertain=self.routing.review
+                if primary and not complete:
+                    self.routing = ContextResult(
+                        reasons=("hosted_primary",), status="incomplete_evidence", review=True
                     )
+                else:
+                    self.routing = self.context(
+                        self.info, self.policy, self.messages, list(local), list(self.alerts.values())
+                    )
+                hosted = [
+                    self._semantic_finding(score, full=True, hosted=True, uncertain=self.routing.review)
+                    for score in self.routing.findings
+                ]
+                for finding in hosted:
                     self.semantic[finding.finding_id] = finding
             except Exception:
                 self.routing = ContextResult(status="failed", review=True)
+        if primary:
+            for finding in local:
+                self.semantic.pop(finding.finding_id, None)
+            self._reconcile_local(local, hosted)
         if self.routing.review:
             self.integrity(
                 f"Contextual evaluation requires review ({self.routing.status}).", self.last_event
             )
-        if self.alerts:
+        if self.alerts and not primary:
             still_present = {
                 (item.policy_id, item.evidence_event_ids[-1]) for item in self.semantic.values()
             }

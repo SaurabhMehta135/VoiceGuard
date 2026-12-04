@@ -1,5 +1,9 @@
 # Scalability and benchmark results
 
+## Phase 6 interleaved live bursts
+
+The paced SQLite live test exercised up to 128 overlapping calls. It achieved 220–223 events/s at a target of 231 and showed bounded backpressure at a target of 450. A separate simulated-provider run exercised outages, two-slot contention and request-budget exhaustion while other calls committed deterministic alerts. [Workload, commands and measurements](CONCURRENT_LOAD_TESTING.md) · [Hosted cost and capacity](HOSTED_PRIMARY_EVALUATION.md#cost-and-capacity)
+
 ## Phase 5 CPU experiment
 
 The focused live comparison repeats the established 250-call varied workload and measures the cost of a bounded post-call NLI probe on both repeated and varied 20-event calls. The experiment reports alert commit and full finalization separately. The capacity calculation uses whole-call service throughput with SQLite commits. [Commands, environment and Phase 5 measurements](ADVANCED_SEMANTIC.md#reproduction-and-operational-measurements)

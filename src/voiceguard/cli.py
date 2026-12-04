@@ -13,6 +13,7 @@ from .benchmark import benchmark
 from .config import HostedSettings, Settings
 from .evaluation import calibrate, evaluate
 from .hosted import GroqProvider, Router
+from .hosted_primary import MODEL, PrimaryGroqProvider, PrimaryRouter
 from .policy import Catalogue
 from .schemas import AuditResult, CallEnvelope, CallEvent, CallInfo, Id, Trust
 from .semantic import LocalModel, contextual_catalogue
@@ -30,12 +31,16 @@ def emit(value):
         print(json.dumps(value, default=str), flush=True)
 
 
-def router_from_flag(hosted: bool) -> Router:
-    if not hosted:
+def router_from_flag(hosted: bool, *, primary: bool = False) -> Router:
+    if not hosted and not primary:
         return Router(HostedSettings())
     settings = HostedSettings.load()
     if not settings.enabled:
-        raise ValueError("--hosted requires LLM_ENABLED=true and configured credentials.")
+        raise ValueError("Hosted evaluation requires LLM_ENABLED=true and configured credentials.")
+    if primary:
+        if settings.model != MODEL:
+            raise ValueError(f"Hosted-primary requires LLM_MODEL={MODEL}.")
+        return PrimaryRouter(settings, PrimaryGroqProvider(settings))
     return Router(settings, GroqProvider(settings))
 
 
@@ -202,7 +207,7 @@ def parser():
     root.add_argument("--policy", type=Path, help="Use an alternative validated policy catalogue.")
     root.add_argument(
         "--semantic-profile",
-        choices=("baseline", "contextual"),
+        choices=("baseline", "contextual", "hosted-primary"),
         default="baseline",
         help="Choose the established model or the experimental higher-recall profile.",
     )
@@ -316,6 +321,13 @@ def write_workload(args, policy):
 def execute(args):
     settings = Settings.load()
     policy = Catalogue.load(args.policy)
+    primary = args.semantic_profile == "hosted-primary"
+    if primary and (
+        args.command not in {"audit", "simulate", "serve"}
+        or args.hosted
+        or (args.command == "audit" and (not args.trusted_synthetic or args.structured_only))
+    ):
+        raise ValueError("Use hosted-primary for simulate, serve or hybrid --trusted-synthetic audit.")
     if args.policy is None and args.semantic_profile == "contextual":
         policy = contextual_catalogue(policy)
     if args.command == "generate":
@@ -347,9 +359,9 @@ def execute(args):
     risk = (
         None
         if getattr(args, "structured_only", False)
-        else LocalModel(policy, variant=args.semantic_profile)
+        else LocalModel(policy, variant="baseline" if primary else args.semantic_profile)
     )
-    route = router_from_flag(getattr(args, "hosted", False))
+    route = router_from_flag(getattr(args, "hosted", False), primary=primary)
     if args.command == "sample":
         sample(settings, policy, risk, route, args.output)
     elif args.command == "evaluate":

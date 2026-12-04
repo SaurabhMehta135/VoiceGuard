@@ -619,6 +619,7 @@ requires-dist = [
 dev = [
     { name = "hypothesis", specifier = "==6.131.27" },
     { name = "pytest", specifier = "==8.4.0" },
+    { name = "pytest-cov", specifier = "==6.2.1" },
     { name = "ruff", specifier = "==0.11.13" },
 ]
 

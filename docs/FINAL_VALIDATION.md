@@ -1,4 +1,23 @@
-# Phase 4 final validation
+# Final validation
+
+## Phase 6 release evidence
+
+**Hosted-primary remains experimental.** The Groq smoke exercised live provider configuration and invalid evidence handling. Independent semantic evaluation is pending. The established credential-free profile is the assessment default. [Hosted experiment](HOSTED_PRIMARY_EVALUATION.md)
+
+| Check | Phase 6 result |
+| --- | --- |
+| Automated tests | 115 passed and one optional test skipped. The optional DeBERTa test passed separately using prepared local artifacts. |
+| Coverage | 59.9% statements and 45.5% branches across the package. The reducer reached 92.5% and 86.5%. [Coverage details](CODE_COVERAGE.md) |
+| Fresh local sample | 27.49 s in a new production-only environment with cached packages. Credential-free replay PASS and live VIOLATION. |
+| Docker sample | Built locally and ran with `--network none` in 10.93 s after the build. Replay PASS and live VIOLATION. |
+| Repository checks | Ruff lint, Ruff format, both offline lock checks, sdist and wheel build succeeded. The source and archive scan found no Groq key or restricted artifact in the checked files. The dashboard smoke exercised five contextual-profile scenarios. [Browser report](../reports/evaluation/phase6-dashboard-smoke.json) |
+| Concurrent live | Up to 128 active calls. Zero processing, durability or deterministic safety errors on six bounded SQLite trials. [Live tests](CONCURRENT_LOAD_TESTING.md) |
+
+The baseline revision is `5b0e7f6b7e29e44f91bc3fb542efd43ec5cb0c6a` on `experiment/hosted-primary`. The Phase 4 recorded final command ran there before the Phase 6 edits and reproduced the historical result on its compatible 24-case capture. Historical guards remain pinned to the matching source revisions. [Historical freeze](../data/evaluation/phase4-freeze.json) · [Phase 6 freeze](../data/evaluation/phase6-freeze.json) · [Sample commands and timings](../reports/performance/phase6-reproducibility.json)
+
+Submission still needs the roll identifier, reviewer-accessible repository URL, calendar deadline confirmation and the coordinator's convention for reporting the exact approved snapshot SHA. The prior instructions record Sunday at 5:00 p.m. IST without a calendar date. The local branch has no Git remote. Candidate authorization is required for creating and publishing the final snapshot. The independent study additionally needs separate synthetic inputs and labels. [Submission draft](../SUBMISSION.md) · [Candidate format](EVALUATION.md#phase-6-format-and-commands)
+
+## Historical Phase 4 validation
 
 Phase 5 has a separate frozen evaluation and final adoption decision. The established runtime was retained. The new comparison used an AI-assisted synthetic corpus and did not make any hosted requests. The historical Phase 4 evidence and submission identifiers below describe that phase. [Phase 5 verification](ADVANCED_SEMANTIC.md)
 

@@ -1,0 +1,144 @@
+{
+  "command": [
+    "D:\\Project\\VoiceGuard\\.venv\\Scripts\\python.exe",
+    "-m",
+    "voiceguard.concurrent_load",
+    "--calls",
+    "40",
+    "--active",
+    "8",
+    "--rate",
+    "450",
+    "--simulated",
+    "--database",
+    "runtime/phase6-measured-mock.db",
+    "--output",
+    "reports/performance/phase6-live-mock.json"
+  ],
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.3",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "logical_cores": 12,
+    "ram_mib": 15773.375,
+    "sqlite_journal": "wal"
+  },
+  "settings": {
+    "calls": 40,
+    "active": 8,
+    "rate": 450.0,
+    "queue": 16,
+    "workers": 4,
+    "seed": 37,
+    "database": "runtime\\phase6-measured-mock.db",
+    "output": "reports\\performance\\phase6-live-mock.json",
+    "simulated": true,
+    "provider_ms": 1273
+  },
+  "actual_external_requests": 0,
+  "active_peak": 9,
+  "scheduled_events": 800,
+  "achieved_events_per_second": 151.44118339608605,
+  "dispatch_events_per_second": 155.9950102684183,
+  "calls_per_second": 7.572059169804302,
+  "elapsed_seconds": 5.282578900005319,
+  "cpu_core_percent": 35.494027358457664,
+  "peak_rss_mib": 129.5703125,
+  "queue_peak": 8,
+  "outstanding_peak": 8,
+  "queue_remaining": 0,
+  "latency_ms": {
+    "start_lag": {
+      "n": 800,
+      "p50": 2467.1736499876715,
+      "p95": 3389.5318066657637,
+      "p99": 3413.303958554752
+    },
+    "queue": {
+      "n": 800,
+      "p50": 2.5264499927288853,
+      "p95": 14.442704997782126,
+      "p99": 17.762081999389917
+    },
+    "ingest": {
+      "n": 800,
+      "p50": 4.2240499969921075,
+      "p95": 12.554714999714632,
+      "p99": 16.683619011892002
+    },
+    "alert_detection": {
+      "n": 25,
+      "p50": 0.0316,
+      "p95": 2.8200199999999995,
+      "p99": 3.9833039999999973
+    },
+    "alert_commit": {
+      "n": 25,
+      "p50": 4.269500001100823,
+      "p95": 9.391119991778394,
+      "p99": 10.683155989972871
+    },
+    "finalize": {
+      "n": 41,
+      "p50": 47.01599999680184,
+      "p95": 1282.947299987427,
+      "p99": 1506.5809199935761
+    },
+    "round_drain": {
+      "n": 105,
+      "p50": 9.335700000519864,
+      "p95": 24.094339992734596,
+      "p99": 27.871656004572287
+    }
+  },
+  "counts": {
+    "processing_errors": 0,
+    "persistence_or_ordering_errors": 0,
+    "deterministic_misses": 0,
+    "unsafe_failure_passes": 0,
+    "gap_not_preserved": 0,
+    "label_mismatches": 25,
+    "queue_backpressure_waits": 0,
+    "active_capacity_rejections": 0,
+    "processed": 705,
+    "buffered": 85,
+    "duplicate": 5,
+    "live_alerts": 25,
+    "deterministic_alerts_during_provider": 4,
+    "rejected": 5,
+    "mismatch_normal": 10,
+    "mismatch_duplicate": 5,
+    "mismatch_reordered": 5,
+    "mismatch_credential": 5
+  },
+  "families": {
+    "normal": 10,
+    "revoked": 5,
+    "duplicate": 5,
+    "missing_identity": 5,
+    "reordered": 5,
+    "gap": 5,
+    "credential": 5
+  },
+  "decisions": {
+    "REVIEW_REQUIRED": 30,
+    "VIOLATION": 10
+  },
+  "evaluation_statuses": {
+    "capacity_exhausted": 11,
+    "provider_unavailable": 1,
+    "incomplete_evidence": 5,
+    "evaluated": 3,
+    "budget_exhausted": 20,
+    "probe_evaluated": 1
+  },
+  "simulated_provider": {
+    "attempts": 5,
+    "concurrent_peak": 2,
+    "latency_ms": {
+      "p50": 1265.9999999887077,
+      "p95": 1515.5999999959022,
+      "p99": 1565.5199999944307
+    }
+  }
+}

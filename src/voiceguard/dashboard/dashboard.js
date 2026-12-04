@@ -13,24 +13,26 @@ async function fetchJSON(path, options) {
   return response.json();
 }
 let callId = "";
+let runId = "";
 let cursor = 0;
 let updating = false;
 const alertList = [];
-function show(id, scroll) {
+function show(id, scroll, run = "") {
   callId = id;
+  runId = run;
   el("call-id").value = id;
   el("detail").hidden = false;
   el("detail-status").textContent = "Loading " + id;
   el("events").replaceChildren();
   el("findings").replaceChildren();
   el("history").hidden = true;
-  detail(id);
+  detail(id, run);
   if (scroll) el("detail").scrollIntoView({block:"nearest"});
 }
-function callLink(id) {
+function callLink(id, run) {
   const button = node("button", id, "link");
   button.type = "button";
-  button.addEventListener("click", () => show(id, true));
+  button.addEventListener("click", () => show(id, true, run));
   return button;
 }
 function findingRow(f, link = false) {
@@ -44,13 +46,15 @@ function findingRow(f, link = false) {
   }
   return item;
 }
-async function detail(id) {
+async function detail(id, run) {
   try {
-    const {audit, events} = await fetchJSON("/v1/calls/" + encodeURIComponent(id));
-    if (callId !== id) return;
+    const path = run ? "/v1/runs/" + encodeURIComponent(run) : "/v1/calls/" + encodeURIComponent(id);
+    const {audit, events} = await fetchJSON(path);
+    if (callId !== id || runId !== run) return;
     el("detail-status").replaceChildren(node("strong", id + " "), pill(audit.decision), node("span",
       " · " + audit.lifecycle + " · Identity " + (audit.identity_verified ? "verified" : "unverified")
-      + " · Consent " + (audit.consent_scopes.join(", ") || "none")));
+      + " · Consent " + (audit.consent_scopes.join(", ") || "none")
+      + " · Semantic evaluation " + label(audit.evaluation_status)));
     el("events").replaceChildren(...events.map(event => {
       const item = node("li");
       item.append(node("strong", event.sequence_number + " · " + label(event.event_type)));
@@ -64,7 +68,7 @@ async function detail(id) {
     el("history-findings").replaceChildren(...audit.provisional_history.map(f => findingRow(f)));
     el("history").hidden = audit.provisional_history.length === 0;
   } catch (error) {
-    if (callId === id) el("detail-status").textContent = error.message;
+    if (callId === id && runId === run) el("detail-status").textContent = error.message;
   }
 }
 function renderCalls(calls) {
@@ -78,7 +82,7 @@ function renderCalls(calls) {
   }
   el("call-rows").replaceChildren(...calls.map(call => {
     const row = node("tr");
-    for (const value of [callLink(call.call_id), pill(call.decision), call.events, call.finding_count]) {
+    for (const value of [callLink(call.call_id, call.run_id), pill(call.decision), call.events, call.finding_count]) {
       const td = node("td");
       td.append(value instanceof Node ? value : String(value));
       row.append(td);
@@ -112,7 +116,7 @@ async function update() {
     }
     alertList.splice(30);
     el("feed").replaceChildren(...(alertList.length ? alertList.map(f => findingRow(f, true)) : [node("li","No alerts recorded.")]));
-    if (callId) await detail(callId);
+    if (callId) await detail(callId, runId);
   } catch {
     el("connection").textContent = "Local engine unavailable";
   } finally {

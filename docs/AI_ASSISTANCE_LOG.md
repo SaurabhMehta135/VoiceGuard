@@ -2,6 +2,17 @@
 
 OpenAI Codex (GPT-6 agent, exact serving model unreported) read the brief and PDF, designed and implemented the first version, then performed the independent repository audit and Phase 3 experiments. The initial work used mocked hosted responses. Phase 3 obtained authorization for one Groq model check and 48 synthetic completions.
 
+## Phase 6 corrections
+
+Codex implemented the optional profile, evaluation harness, validation and documentation. The candidate authorized four synthetic smoke calls within a wider bounded plan. Groq GPT OSS 120B supplied the four responses, including one that failed evidence validation. Candidate-authored dialogue and label files were unavailable.
+
+| Incorrect behavior | Evidence and correction |
+| --- | --- |
+| Selecting a historical run could display a different result for the same call ID. | The new integration test first returned HTTP 404 for an exact run lookup while call-ID detail correctly preferred the trusted run. Added exact run lookup and bound dashboard list rows to run IDs. The regression then passed. |
+| The first interleaved benchmark changed text on a retransmitted event and treated a deliberate reorder-window rejection as a persistence error. | The first run found two apparent errors. Inspection of SQLite confirmed the generator had changed the duplicate and the auditor correctly rejected a window overflow. Variation now keeps text stable across exact retransmissions, and the harness checks the expected accepted sequence and rejected count. The duplicate regression and completed matrix passed. |
+| The prior browser smoke script wrote to the historical Phase 4 report path when reused. | Copied the new output to the Phase 6 artifact and restored the Phase 4 file from its original blob. Verified the original hash and clean diff for that path. |
+| Adding pytest-cov initially changed only the root lock. | The optional lock check detected the local editable dependency's changed development metadata. Regenerating the optional lock added the pinned metadata entry and both lock checks passed. |
+
 ## Phase 5 corrections
 
 Codex researched the model cards, authored the new synthetic validation and final dialogues, implemented the optional inference and measurement code, and compiled the report. The cohorts have no independent human review and the phase used zero hosted completions.

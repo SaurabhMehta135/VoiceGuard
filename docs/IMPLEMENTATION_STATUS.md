@@ -1,5 +1,11 @@
 # Implementation status
 
+## Phase 6, 4 December 2026 IST
+
+Hosted-primary is available as an experimental profile for trusted synthetic calls. It reconciles semantic concerns under an affirmative-evidence policy and preserves live and deterministic evidence. The baseline remains credential-free. The actual Groq smoke used four requests with three validated responses and one evidence rejection. The frozen independent comparison awaits candidate files. The 84-case retrospective run reproduced both offline profiles.
+
+Verification finished with 115 passing tests, one optional NLI test passing separately, 92.5% statement and 86.5% branch coverage in the reducer, and no processing or durability errors in the interleaved runs. Exact historical run lookup is available through the API and dashboard. [Hosted evaluation](HOSTED_PRIMARY_EVALUATION.md) · [Coverage](CODE_COVERAGE.md) · [Concurrent runs](CONCURRENT_LOAD_TESTING.md) · [Submission validation](FINAL_VALIDATION.md)
+
 ## Phase 5, 4 December 2026 IST
 
 The established default and contextual opt-in retain their existing behavior. Two pinned CPU NLI models were screened in a separate locked environment. On the frozen AI-assisted 84-dialogue cohort, the primary additive DeBERTa cascade detected 26/40 unsafe calls versus 23/40 established and 27/40 contextual. It flagged 11/40 benign calls against 11/40 established and 10/40 contextual. Full and selective NLI remain research commands. The comparison used zero hosted requests. [Phase 5 results and reproduction](ADVANCED_SEMANTIC.md)
