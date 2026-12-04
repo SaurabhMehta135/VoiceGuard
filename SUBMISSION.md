@@ -3,7 +3,7 @@
 Candidate Name: Saurabh Mehta  
 Institution and Roll Identifier: Vellore Institute Of Technology(VIT) | 23BHI10122  
 GitHub Repository Link: https://github.com/SaurabhMehta135/VoiceGuard  
-Target Commit Hash: [PENDING_IMPLEMENTATION_SHA]
+Target Commit Hash: 27dd2e3304b19800d90aaf4c6fb839eff057ea78
 
 The header identifies the finalized implementation commit. A second commit completes the report, and its exact SHA will be sent separately to the coordinator. Coordinator confirmation of this convention is pending.
 
